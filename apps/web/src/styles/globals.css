@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Crimson & Architectural Graphite Studio Palette */
+    --background: 220 14% 96%;
+    --foreground: 240 10% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 9%;
+    --primary: 356 78% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 6% 90%;
+    --secondary-foreground: 240 10% 12%;
+    --muted: 220 13% 92%;
+    --muted-foreground: 220 9% 42%;
+    --accent: 356 75% 96%;
+    --accent-foreground: 356 78% 36%;
+    --destructive: 0 78% 44%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 86%;
+    --input: 220 13% 82%;
+    --ring: 356 78% 45%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 240 10% 6%;
+    --foreground: 0 0% 98%;
+    --card: 240 8% 10%;
+    --card-foreground: 0 0% 98%;
+    --primary: 356 82% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 6% 18%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 6% 16%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 356 50% 18%;
+    --accent-foreground: 356 90% 85%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 20%;
+    --input: 240 6% 22%;
+    --ring: 356 82% 52%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary;
+  }
+}
+
+@layer components {
+  .studio-hero-bg {
+    background-color: #111216;
+    background-image:
+      radial-gradient(ellipse 70% 65% at 85% 15%, rgba(204, 25, 38, 0.28), transparent 65%),
+      radial-gradient(ellipse 55% 55% at 10% 90%, rgba(161, 161, 170, 0.12), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  }
+
+  .studio-banner-bg {
+    background-color: #14151a;
+    background-image:
+      radial-gradient(ellipse 60% 90% at 92% 0%, rgba(204, 25, 38, 0.24), transparent 70%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
+  }
+
+  .studio-card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-zinc-950/10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
