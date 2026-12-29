@@ -9,7 +9,8 @@ export const passwordPolicySchema = z
   .regex(/\d/, 'Mật khẩu phải chứa ít nhất 1 chữ số');
 
 export const loginSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Email không hợp lệ'),
+  // Not required to be an email: local and trial setups sign in as "admin"
+  email: z.string().trim().toLowerCase().min(1, 'Email không hợp lệ').max(255),
   password: z.string().min(1, 'Vui lòng nhập mật khẩu').max(128),
 });
 

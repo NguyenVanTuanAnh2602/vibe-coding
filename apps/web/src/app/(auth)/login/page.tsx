@@ -70,8 +70,9 @@ export default function LoginPage() {
               </Label>
               <Input
                 id="email"
-                type="email"
-                autoComplete="email"
+                type="text"
+                autoCapitalize="none"
+                autoComplete="username"
                 placeholder={t('auth.login.emailPlaceholder')}
                 {...register('email')}
               />

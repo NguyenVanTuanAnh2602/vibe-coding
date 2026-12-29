@@ -22,10 +22,14 @@
     "db:migrate": "pnpm --filter @media-booking/api db:migrate",
     "db:migrate:deploy": "pnpm --filter @media-booking/api db:migrate:deploy",
     "db:seed": "pnpm --filter @media-booking/api db:seed",
+    "db:simple-admin": "pnpm --filter @media-booking/api db:simple-admin",
     "db:studio": "pnpm --filter @media-booking/api db:studio",
     "infra:up": "docker compose -f infra/docker/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
     "infra:logs": "docker compose -f infra/docker/docker-compose.yml logs -f",
+    "demo:up": "node infra/scripts/demo.mjs up",
+    "demo:link": "node infra/scripts/demo.mjs link",
+    "demo:down": "node infra/scripts/demo.mjs down",
     "clean": "turbo run clean"
   },
   "devDependencies": {

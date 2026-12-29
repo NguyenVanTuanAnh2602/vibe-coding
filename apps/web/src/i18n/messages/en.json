@@ -376,7 +376,7 @@
     "login": {
       "title": "Admin / Support Sign In",
       "subtitle": "For staff managing schedules, verifying customer bookings and dispatching crews.",
-      "emailLabel": "Email",
+      "emailLabel": "Email or username",
       "emailPlaceholder": "email@example.com",
       "passwordLabel": "Password",
       "forgotPassword": "Forgot password?",

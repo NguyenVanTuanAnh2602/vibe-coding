@@ -22,20 +22,8 @@ export class CsrfOriginGuard implements CanActivate {
       return true;
     }
 
-    const allowedOrigins = this.config.get('CORS_ORIGINS');
-    if (origin && allowedOrigins.includes(origin)) {
+    if (this.isAllowed(origin, request.headers.host) || this.isAllowed(referer, request.headers.host)) {
       return true;
-    }
-
-    if (referer) {
-      try {
-        const refOrigin = new URL(referer).origin;
-        if (allowedOrigins.includes(refOrigin)) {
-          return true;
-        }
-      } catch {
-        // Malformed referer falls through to rejection
-      }
     }
 
     throw new AppException(
@@ -43,5 +31,12 @@ export class CsrfOriginGuard implements CanActivate {
       ERROR_CODES.CSRF_ORIGIN_INVALID,
       'Nguồn yêu cầu không hợp lệ',
     );
+  }
+
+  /** A page served from the API's own host is never cross-site, so it needs no whitelist entry. */
+  private isAllowed(source: string | undefined, host: string | undefined): boolean {
+    if (!source || !URL.canParse(source)) return false;
+    const url = new URL(source);
+    return this.config.get('CORS_ORIGINS').includes(url.origin) || url.host === host;
   }
 }

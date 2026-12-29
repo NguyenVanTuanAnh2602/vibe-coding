@@ -1,0 +1,14 @@
+# Máy Windows/macOS không được chép node_modules của mình vào image Linux
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+.git
+.claude
+.agents
+# Không bao giờ đưa bí mật vào image
+**/.env
+**/.env.*
+!**/.env.example

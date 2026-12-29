@@ -1,0 +1,32 @@
+# Bản dùng thử: một cổng cho cả web và API. HTTPS do Cloudflare Tunnel lo.
+{
+	auto_https off
+	servers {
+		# Khách đi qua tunnel; lấy IP thật để mỗi người có giới hạn đặt lịch riêng
+		trusted_proxies static private_ranges
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+:8080 {
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy api:4000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
