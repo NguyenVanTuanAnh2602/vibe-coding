@@ -22,12 +22,10 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50/70 px-6 py-10 text-center"
+      className="flex flex-col items-center justify-center rounded-2xl bg-red-50 px-6 py-10 text-center"
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-primary">
-        <AlertTriangle className="h-6 w-6" aria-hidden="true" />
-      </span>
-      <h3 className="mt-3.5 text-base font-bold text-zinc-900">{resolvedTitle}</h3>
+      <AlertTriangle className="h-6 w-6 text-zinc-500" aria-hidden="true" />
+      <h3 className="mt-3.5 text-base font-semibold text-zinc-900">{resolvedTitle}</h3>
       <p className="mt-1 max-w-md text-sm text-zinc-600">{resolvedMessage}</p>
       {onRetry ? (
         <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
@@ -53,12 +51,10 @@ export function EmptyState({
   const resolvedDescription = description ?? t('common.emptyDescription');
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white/80 px-6 py-12 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-zinc-100 text-zinc-500">
-        <Inbox className="h-6 w-6" aria-hidden="true" />
-      </span>
-      <h3 className="mt-3.5 text-base font-bold text-zinc-900">{resolvedTitle}</h3>
-      <p className="mt-1 max-w-md text-sm text-zinc-500">{resolvedDescription}</p>
+    <div className="flex flex-col items-center justify-center rounded-2xl bg-zinc-100 px-6 py-12 text-center">
+      <Inbox className="h-6 w-6 text-zinc-500" aria-hidden="true" />
+      <h3 className="mt-3.5 text-base font-semibold text-zinc-900">{resolvedTitle}</h3>
+      <p className="mt-1 max-w-md text-sm text-zinc-600">{resolvedDescription}</p>
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );

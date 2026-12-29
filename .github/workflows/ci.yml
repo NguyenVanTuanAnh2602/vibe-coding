@@ -94,7 +94,7 @@ jobs:
       MAIL_FROM_ADDRESS: no-reply@mediabooking.local
       CSKH_NOTIFICATION_EMAIL: cskh@mediabooking.local
       SEED_ADMIN_EMAIL: admin@mediabooking.local
-      SEED_ADMIN_PASSWORD: Admin@123456!
+      SEED_ADMIN_PASSWORD: CiOnly-Throwaway-Db-1
       NEXT_PUBLIC_APP_URL: http://localhost:3000
 
     steps:

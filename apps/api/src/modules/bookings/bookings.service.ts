@@ -4,6 +4,7 @@ import {
   ERROR_CODES,
   type AdminListBookingsQuery,
   type AdminUpdateBookingInput,
+  type AdminUpdateBookingPaymentInput,
   type AdminUpdateBookingStatusInput,
   type BookingStatus,
   type CreateGuestBookingInput,
@@ -26,6 +27,7 @@ import { computeBlockedWindow } from '../availability/sweep-line.engine';
 import { CrewsService } from '../crews/crews.service';
 import { ServicesService } from '../services/services.service';
 import type { RequestMeta } from '../users/users.service';
+import { assertValidPaymentTransition } from './booking-payment';
 import { assertValidBookingTransition } from './booking-state-machine';
 import {
   type AdminBookingView,
@@ -341,6 +343,45 @@ export class BookingsService {
     this.eventEmitter.emit(BOOKING_EVENTS.STATUS_CHANGED, eventPayload);
 
     return mapBookingToAdminView(updated);
+  }
+
+  async updateBookingPayment(
+    id: string,
+    input: AdminUpdateBookingPaymentInput,
+    actor: AuthenticatedUser,
+    meta: RequestMeta,
+  ): Promise<AdminBookingView> {
+    const existing = await this.getAdminBookingById(id);
+    const fromStatus = input.expectedPaymentStatus;
+    const toStatus = input.paymentStatus;
+    assertValidPaymentTransition(fromStatus, toStatus, existing.depositAmountVnd);
+
+    const saved = await this.bookingsRepository.updatePaymentStatus(id, fromStatus, toStatus);
+    if (!saved) {
+      throw new AppException(
+        HttpStatus.CONFLICT,
+        ERROR_CODES.BOOKING_PAYMENT_CONFLICT,
+        'Thanh toán của đơn này vừa được người khác cập nhật. Vui lòng đóng và mở lại đơn để xem trạng thái mới nhất',
+      );
+    }
+
+    await this.auditService.record({
+      actorId: actor.id,
+      action: 'BOOKING_PAYMENT_UPDATED',
+      entityType: 'booking',
+      entityId: id,
+      metadata: {
+        bookingCode: existing.bookingCode,
+        fromStatus,
+        toStatus,
+        quotedPriceVnd: existing.quotedPriceVnd,
+        depositAmountVnd: existing.depositAmountVnd,
+      },
+      ipAddress: meta.ipAddress,
+      requestId: meta.requestId,
+    });
+
+    return this.getAdminBookingById(id);
   }
 
   async updateAdminBooking(

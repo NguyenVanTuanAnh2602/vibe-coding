@@ -33,4 +33,24 @@ describe('env.schema (fail-fast validation)', () => {
       }),
     ).toThrow(/DATABASE_URL/);
   });
+
+  const PRODUCTION_ENV = {
+    ...VALID_BASE_ENV,
+    NODE_ENV: 'production',
+    MAIL_FROM_ADDRESS: 'no-reply@studio.vn',
+    CSKH_NOTIFICATION_EMAIL: 'cskh@studio.vn',
+  };
+
+  it('accepts real values in production', () => {
+    expect(validateEnv(PRODUCTION_ENV).NODE_ENV).toBe('production');
+  });
+
+  it.each([
+    ['MAIL_FROM_ADDRESS', undefined],
+    ['CSKH_NOTIFICATION_EMAIL', undefined],
+    ['JWT_ACCESS_SECRET', 'dev_only_access_secret_change_me_to_at_least_32_characters_long'],
+    ['DATABASE_URL', 'postgresql://u:mediabooking_dev_password@postgres:5432/db'],
+  ])('refuses to start in production with the sample %s', (key, value) => {
+    expect(() => validateEnv({ ...PRODUCTION_ENV, [key]: value })).toThrow(new RegExp(key));
+  });
 });

@@ -9,6 +9,7 @@ import {
   type BookingStatus,
 } from '@media-booking/shared';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/feedback/states';
+import { AdminPageHeader } from '@/components/layout/admin-page-header';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, CardContent } from '@/components/ui/card';
 import { Input, Label, Select, Textarea } from '@/components/ui/form-controls';
@@ -19,14 +20,18 @@ import {
   useUpdateAdminBooking,
   useUpdateBookingStatus,
 } from '@/features/admin/api';
+import { BookingPaymentPanel } from '@/features/bookings/components/booking-payment-panel';
 import {
   BOOKING_STATUS_CONFIG,
   BookingStatusBadge,
 } from '@/features/bookings/components/booking-status-badge';
+import { PaymentStatusBadge } from '@/features/bookings/components/payment-status-badge';
+import { RescheduleBookingForm } from '@/features/bookings/components/reschedule-booking-form';
 import type { AdminBookingDto } from '@/features/bookings/types';
+import { canReschedule } from '@/features/bookings/utils/reschedule';
 import { useI18n } from '@/i18n';
 import { ApiClientError } from '@/lib/api-client';
-import { formatVnDateTime, formatVnd } from '@/lib/format';
+import { formatVnd, formatVnDateTimeRange } from '@/lib/format';
 
 export default function AdminBookingsPage() {
   const { locale, t } = useI18n();
@@ -72,7 +77,8 @@ export default function AdminBookingsPage() {
       const updated = await statusMutation.mutateAsync({
         id: selected.id,
         payload: {
-          status: nextStatus as 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'REJECTED' | 'CANCELLED',
+          status: nextStatus as
+            'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'REJECTED' | 'CANCELLED',
           assignedCrewId: assignedCrewId || null,
           reason: reason.trim() || undefined,
           adminInternalNote: adminInternalNote.trim() || undefined,
@@ -84,7 +90,9 @@ export default function AdminBookingsPage() {
       setNextStatus(transitions[0] ?? '');
       setReason('');
     } catch (err) {
-      setModalError(err instanceof ApiClientError ? err.message : t('admin.bookings.statusUpdateError'));
+      setModalError(
+        err instanceof ApiClientError ? err.message : t('admin.bookings.statusUpdateError'),
+      );
     }
   };
 
@@ -102,7 +110,9 @@ export default function AdminBookingsPage() {
       });
       setSelected(updated);
     } catch (err) {
-      setModalError(err instanceof ApiClientError ? err.message : t('admin.bookings.saveNotesError'));
+      setModalError(
+        err instanceof ApiClientError ? err.message : t('admin.bookings.saveNotesError'),
+      );
     }
   };
 
@@ -110,16 +120,10 @@ export default function AdminBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-zinc-200 pb-4">
-        <span className="inline-block h-1 w-10 rounded-full bg-primary" aria-hidden="true" />
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-zinc-950">
-          {t('admin.bookings.title')}
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600">{t('admin.bookings.subtitle')}</p>
-      </div>
+      <AdminPageHeader title={t('admin.bookings.title')} subtitle={t('admin.bookings.subtitle')} />
 
       {/* Filters */}
-      <div className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-400" />
           <Input
@@ -179,25 +183,37 @@ export default function AdminBookingsPage() {
         <Card className="overflow-hidden">
           <CardContent className="p-0 sm:p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-zinc-200 bg-zinc-100/90 text-xs font-bold uppercase tracking-wider text-zinc-600">
+              <table className="w-full min-w-[820px] text-left text-sm">
+                <thead className="border-b border-zinc-200 text-[13px] text-zinc-600">
                   <tr>
-                    <th className="px-4 py-3.5">{t('admin.bookings.columns.codeCustomer')}</th>
-                    <th className="px-4 py-3.5">{t('admin.bookings.columns.serviceTime')}</th>
-                    <th className="px-4 py-3.5">{t('admin.bookings.columns.crew')}</th>
-                    <th className="px-4 py-3.5">{t('admin.bookings.columns.status')}</th>
-                    <th className="px-4 py-3.5 text-right">{t('admin.bookings.columns.actions')}</th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">
+                      {t('admin.bookings.columns.codeCustomer')}
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">
+                      {t('admin.bookings.columns.serviceTime')}
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">
+                      {t('admin.bookings.columns.crew')}
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">
+                      {t('admin.bookings.columns.status')}
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium text-right">
+                      {t('admin.bookings.columns.actions')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200">
                   {bookingsQuery.data.items.map((bk) => (
-                    <tr key={bk.id} className="transition-colors hover:bg-red-50/30">
+                    <tr key={bk.id} className="transition-colors hover:bg-zinc-50">
                       <td className="px-4 py-3">
-                        <p className="font-mono text-xs font-bold text-primary">{bk.bookingCode}</p>
+                        <p className="font-mono text-[13px] font-semibold text-zinc-950">
+                          {bk.bookingCode}
+                        </p>
                         <p className="font-medium text-foreground">{bk.contactName}</p>
                         <a
                           href={`tel:${bk.contactPhone}`}
-                          className="inline-flex items-center gap-1 text-xs text-emerald-700 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:underline"
                         >
                           <PhoneCall className="h-3 w-3" />
                           {bk.contactPhone}
@@ -207,15 +223,13 @@ export default function AdminBookingsPage() {
                         <p className="font-medium">{bk.service.name}</p>
                         <p className="text-xs text-muted-foreground">
                           {t('admin.bookings.eventTimeRow', {
-                            start: formatVnDateTime(bk.serviceStartAt),
-                            end: formatVnDateTime(bk.serviceEndAt),
+                            range: formatVnDateTimeRange(bk.serviceStartAt, bk.serviceEndAt),
                           })}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {t('admin.bookings.blockedTimeRow', {
                             bufferMinutes: bk.bufferBeforeMinutes,
-                            start: formatVnDateTime(bk.blockedStartAt),
-                            end: formatVnDateTime(bk.blockedEndAt),
+                            range: formatVnDateTimeRange(bk.blockedStartAt, bk.blockedEndAt),
                           })}
                         </p>
                       </td>
@@ -229,7 +243,10 @@ export default function AdminBookingsPage() {
                         )}
                       </td>
                       <td className="px-4 py-3">
-                        <BookingStatusBadge status={bk.status} />
+                        <div className="flex flex-col items-start gap-1">
+                          <BookingStatusBadge status={bk.status} />
+                          <PaymentStatusBadge status={bk.paymentStatus} />
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-right">
                         <Button variant="outline" size="sm" onClick={() => openModal(bk)}>
@@ -295,14 +312,16 @@ export default function AdminBookingsPage() {
               <BookingStatusBadge status={selected.status} />
               <a
                 href={`tel:${selected.contactPhone}`}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-zinc-900 px-3 text-[13px] font-semibold text-white hover:bg-zinc-700"
               >
                 <PhoneCall className="h-3.5 w-3.5" />
-                {t('admin.bookings.modal.callVerify', { phone: selected.contactPhone })}
+                {t('admin.bookings.modal.callVerify', {
+                  phone: selected.contactPhone,
+                })}
               </a>
             </div>
 
-            <div className="grid gap-3 rounded-lg border border-border bg-muted/30 p-3.5 sm:grid-cols-2">
+            <div className="grid gap-3 rounded-lg bg-zinc-100 p-4 sm:grid-cols-2">
               <div>
                 <p className="text-xs text-muted-foreground">
                   {t('admin.bookings.modal.serviceLabel')}
@@ -313,16 +332,14 @@ export default function AdminBookingsPage() {
                 <p className="text-xs text-muted-foreground">
                   {t('admin.bookings.modal.currentQuoteLabel')}
                 </p>
-                <p className="font-bold text-primary">
-                  {formatVnd(selected.quotedPriceVnd, locale)}
-                </p>
+                <p className="font-semibold">{formatVnd(selected.quotedPriceVnd, locale)}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">
                   {t('admin.bookings.modal.actualEventTimeLabel')}
                 </p>
                 <p className="font-medium">
-                  {formatVnDateTime(selected.serviceStartAt)} → {formatVnDateTime(selected.serviceEndAt)}
+                  {formatVnDateTimeRange(selected.serviceStartAt, selected.serviceEndAt)}
                 </p>
               </div>
               <div>
@@ -332,7 +349,7 @@ export default function AdminBookingsPage() {
                   })}
                 </p>
                 <p className="text-muted-foreground">
-                  {formatVnDateTime(selected.blockedStartAt)} → {formatVnDateTime(selected.blockedEndAt)}
+                  {formatVnDateTimeRange(selected.blockedStartAt, selected.blockedEndAt)}
                 </p>
               </div>
               <div className="sm:col-span-2">
@@ -348,6 +365,19 @@ export default function AdminBookingsPage() {
                 <p className="whitespace-pre-line">{selected.customerNote}</p>
               </div>
             </div>
+
+            <BookingPaymentPanel key={selected.id} booking={selected} onUpdated={setSelected} />
+            {canReschedule(selected.status) ? (
+              <RescheduleBookingForm
+                key={selected.id}
+                booking={selected}
+                crews={activeCrews}
+                onRescheduled={(updated) => {
+                  setSelected(updated);
+                  setAssignedCrewId(updated.assignedCrew?.id ?? '');
+                }}
+              />
+            ) : null}
 
             {/* Dispatch & CSKH internal notes */}
             <div className="grid gap-3 sm:grid-cols-2">
@@ -391,8 +421,8 @@ export default function AdminBookingsPage() {
             </div>
 
             {BOOKING_STATUS_TRANSITIONS[selected.status].length > 0 ? (
-              <div className="space-y-3 rounded-lg border border-primary/30 bg-accent/30 p-4">
-                <p className="text-xs font-semibold uppercase text-foreground">
+              <div className="space-y-3 rounded-lg bg-zinc-100 p-4">
+                <p className="text-base font-semibold">
                   {t('admin.bookings.modal.transitionHeading')}
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -411,7 +441,9 @@ export default function AdminBookingsPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label htmlFor="transitionReason">{t('admin.bookings.modal.reasonLabel')}</Label>
+                    <Label htmlFor="transitionReason">
+                      {t('admin.bookings.modal.reasonLabel')}
+                    </Label>
                     <Input
                       id="transitionReason"
                       value={reason}
@@ -449,10 +481,7 @@ export default function AdminBookingsPage() {
             )}
 
             {modalError ? (
-              <div
-                role="alert"
-                className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
-              >
+              <div role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-800">
                 {modalError}
               </div>
             ) : null}

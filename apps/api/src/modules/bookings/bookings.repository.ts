@@ -5,6 +5,7 @@ import type {
   BookingStatusHistory,
   Crew,
   EventType,
+  PaymentStatus,
   Prisma,
   Service,
   User,
@@ -245,6 +246,15 @@ export class BookingsRepository {
       items: rows.map(mapBookingToAdminView),
       total,
     };
+  }
+
+  /** Returns false when the payment status is no longer `from` (another staff member changed it). */
+  async updatePaymentStatus(id: string, from: PaymentStatus, to: PaymentStatus): Promise<boolean> {
+    const { count } = await this.prisma.booking.updateMany({
+      where: { id, deletedAt: null, paymentStatus: from },
+      data: { paymentStatus: to },
+    });
+    return count === 1;
   }
 
   async updateWithHistory(

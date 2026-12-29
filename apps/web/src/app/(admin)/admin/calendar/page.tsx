@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { CalendarOff, Plus, Trash2 } from 'lucide-react';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/feedback/states';
+import { AdminPageHeader } from '@/components/layout/admin-page-header';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input, Label, Select } from '@/components/ui/form-controls';
@@ -19,7 +20,7 @@ import { SolarLunarCalendar } from '@/features/availability/components/solar-lun
 import { buildIsoWithVnOffset } from '@/features/availability/utils/time-buffer';
 import { useI18n, type MessageKey } from '@/i18n';
 import { ApiClientError } from '@/lib/api-client';
-import { formatVnDateTime, getTodayVnDateString } from '@/lib/format';
+import { formatVnDate, formatVnDateTimeRange, getTodayVnDateString } from '@/lib/format';
 
 const DAY_NAME_KEYS: readonly MessageKey[] = [
   'calendar.weekdaysFull.0',
@@ -70,7 +71,9 @@ export default function AdminCalendarPage() {
       });
       setBlockReason('');
     } catch (err) {
-      setBlockError(err instanceof ApiClientError ? err.message : t('admin.calendar.createBlockError'));
+      setBlockError(
+        err instanceof ApiClientError ? err.message : t('admin.calendar.createBlockError'),
+      );
     }
   };
 
@@ -91,13 +94,7 @@ export default function AdminCalendarPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-zinc-200 pb-4">
-        <span className="inline-block h-1 w-10 rounded-full bg-primary" aria-hidden="true" />
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-zinc-950">
-          {t('admin.calendar.title')}
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600">{t('admin.calendar.subtitle')}</p>
-      </div>
+      <AdminPageHeader title={t('admin.calendar.title')} subtitle={t('admin.calendar.subtitle')} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
@@ -119,9 +116,9 @@ export default function AdminCalendarPage() {
           {/* Create Block */}
           <Card>
             <CardHeader>
-              <h2 className="flex items-center gap-2 text-base font-semibold">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold">
                 <CalendarOff className="h-4 w-4 text-primary" />
-                {t('admin.calendar.blockCardTitle', { date: selectedDate })}
+                {t('admin.calendar.blockCardTitle', { date: formatVnDate(selectedDate) })}
               </h2>
             </CardHeader>
             <CardContent>
@@ -136,7 +133,10 @@ export default function AdminCalendarPage() {
                     <option value="">{t('admin.calendar.blockEntireStudio')}</option>
                     {(crewsQuery.data ?? []).map((c) => (
                       <option key={c.id} value={c.id}>
-                        {t('admin.calendar.blockOnlyCrew', { name: c.name, code: c.code })}
+                        {t('admin.calendar.blockOnlyCrew', {
+                          name: c.name,
+                          code: c.code,
+                        })}
                       </option>
                     ))}
                   </Select>
@@ -179,7 +179,9 @@ export default function AdminCalendarPage() {
 
                 <Button type="submit" className="w-full" disabled={createBlock.isPending}>
                   <Plus className="h-4 w-4" />
-                  {createBlock.isPending ? t('admin.calendar.blocking') : t('admin.calendar.addBlock')}
+                  {createBlock.isPending
+                    ? t('admin.calendar.blocking')
+                    : t('admin.calendar.addBlock')}
                 </Button>
               </form>
             </CardContent>
@@ -188,7 +190,9 @@ export default function AdminCalendarPage() {
           {/* Active Blocks List */}
           <Card>
             <CardHeader>
-              <h2 className="text-base font-semibold">{t('admin.calendar.activeBlocksTitle')}</h2>
+              <h2 className="font-display text-lg font-bold">
+                {t('admin.calendar.activeBlocksTitle')}
+              </h2>
             </CardHeader>
             <CardContent>
               {blocksQuery.isLoading ? (
@@ -215,7 +219,7 @@ export default function AdminCalendarPage() {
                           {blk.crew ? blk.crew.name : t('admin.calendar.entireStudioBadge')}
                         </Badge>
                         <p className="font-medium text-foreground">
-                          {formatVnDateTime(blk.startAt)} → {formatVnDateTime(blk.endAt)}
+                          {formatVnDateTimeRange(blk.startAt, blk.endAt)}
                         </p>
                         <p className="text-muted-foreground">{blk.reason}</p>
                       </div>
@@ -225,7 +229,7 @@ export default function AdminCalendarPage() {
                         aria-label={t('admin.calendar.deleteBlockAria')}
                         onClick={() => deleteBlock.mutate(blk.id)}
                       >
-                        <Trash2 className="h-4 w-4 text-rose-600" />
+                        <Trash2 className="h-4 w-4 text-zinc-600" />
                       </Button>
                     </div>
                   ))}
@@ -237,7 +241,9 @@ export default function AdminCalendarPage() {
           {/* Operating Hours quick toggle */}
           <Card>
             <CardHeader>
-              <h2 className="text-base font-semibold">{t('admin.calendar.operatingHoursTitle')}</h2>
+              <h2 className="font-display text-lg font-bold">
+                {t('admin.calendar.operatingHoursTitle')}
+              </h2>
             </CardHeader>
             <CardContent>
               {hoursQuery.isLoading ? (

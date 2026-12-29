@@ -65,6 +65,12 @@
     "CANCELLED": "Cancelled",
     "REJECTED": "Rejected"
   },
+  "paymentStatus": {
+    "UNPAID": "Unpaid",
+    "DEPOSIT_PAID": "Deposit paid",
+    "PAID": "Paid in full",
+    "REFUNDED": "Refunded"
+  },
   "validation": {
     "invalidUuid": "Value must be a valid UUID",
     "invalidPhone": "Invalid Vietnamese phone number (e.g. 0912345678 or +84912345678)",
@@ -161,7 +167,6 @@
       "studioClosedDesc": "Please select another date on the calendar.",
       "noSlotsTitle": "No open time slots",
       "noSlotsDesc": "Please select another date.",
-      "intro": "Crew availability throughout the day:",
       "closed": "Temporarily blocked",
       "fullyBooked": "Fully booked (0 crews free)",
       "remainingCrews": "{{remaining}}/{{total}} crews available",
@@ -199,9 +204,6 @@
     "copyright": "© {{year}} {{studioName}}. Online media service booking platform."
   },
   "home": {
-    "heroTitle": "All-in-One Event Filming, Photography & Media Booking",
-    "heroDescription": "Pick auspicious dates on both Solar and Lunar calendars, check real-time crew availability and submit a booking request in 1 minute. Our support team calls to verify every detail before confirming.",
-    "ctaBookNow": "View Calendar & Book Now",
     "ctaViewServices": "Browse Service Packages",
     "ctaLookup": "Track Booking",
     "highlights": {
@@ -227,7 +229,7 @@
     "viewAllServices": "View all services",
     "emptyFeaturedPrefix": "Explore the full list of services on the",
     "emptyFeaturedLink": "Services",
-    "workflowTitle": "Transparent 3-Step Booking Process",
+    "workflowTitle": "Book in 3 steps",
     "step1Title": "1. Browse Solar & Lunar Calendar",
     "step1Desc": "Choose your event date and preferred time directly on the dual calendar showing Lunar dates and real-time crew availability.",
     "step2Title": "2. Automatic ±1-Hour Travel Buffer",
@@ -238,19 +240,28 @@
     "step2DescAfter": "for travel and punctual equipment setup.",
     "step3Title": "3. Support Verification Call",
     "step3Desc": "Enter your name, phone, address and event details. Receive a booking code immediately; our support team ({{hotline}}) will call to confirm.",
-    "commitment": "No double-booking guarantee • Professional crews • Free consultation",
+    "commitment": "No double bookings, free advice.",
     "trailer": {
-      "eyebrow": "Official YouTube Channel",
-      "title": "Hồng Ân Media",
-      "subtitle": "Preview our real cinematography, framing, audio and editing style across weddings, memorials and festivals on the Hồng Ân Media channel.",
-      "visitChannel": "Visit Full YouTube Channel",
+      "title": "Events we have filmed",
+      "visitChannel": "Open YouTube channel",
       "playAria": "Play video {{title}}",
-      "clickToPlay": "Click to watch now",
-      "nowPlaying": "Selected",
-      "playlistTitle": "Latest channel videos",
+      "playlistTitle": "More videos",
       "watchOnYoutube": "Watch on YouTube",
       "bookLikeThis": "Book a similar shoot"
-    }
+    },
+    "hero": {
+      "title": "You pick the day, our crew handles the filming",
+      "description": "Video, photography, drone and livestream for weddings, funerals, festivals and corporate events. Pick an open day, send your request, and we call back to confirm.",
+      "pickDay": "Pick a day in the coming week",
+      "fullCalendar": "See the full month",
+      "bookDay": "Book {{date}}",
+      "monthYear": "Month {{month}}, {{year}}",
+      "lunarMonth": "Lunar month {{month}}",
+      "lunarLeapMonth": "Lunar leap month {{month}}",
+      "lunarYear": "Year of {{year}}",
+      "lunarDay": "Day {{day}}"
+    },
+    "highlightsTitle": "What we cover"
   },
   "services": {
     "metaTitle": "Service Packages",
@@ -267,8 +278,8 @@
     "emptyDescription": "Try adjusting your category filter or search keywords.",
     "clearFilters": "Clear filters",
     "card": {
-      "suggestedDuration": "Suggested: {{duration}}",
-      "bufferPrep": "• Setup ±{{minutes}}m",
+      "suggestedDuration": "About {{duration}}",
+      "bufferPrep": "{{minutes}} min setup before",
       "referencePrice": "Reference price",
       "details": "Details",
       "book": "Book"
@@ -296,7 +307,7 @@
     "eventTypeLabel": "Event type",
     "startTimeLabel": "Event start time",
     "endTimeLabel": "Event end time",
-    "actualWorkSchedule": "Actual event window:",
+    "actualWorkSchedule": "event length",
     "blockedCrewSchedule": "Crew reserved window (±{{bufferMinutes}}m travel & equipment setup):",
     "prevDay": " (prev day)",
     "nextDay": " (next day)",
@@ -308,7 +319,7 @@
     "contactNamePlaceholder": "e.g. Nguyen Van An",
     "contactPhoneLabel": "Phone number",
     "contactPhonePlaceholder": "0912345678",
-    "contactEmailLabel": "Email (optional)",
+    "contactEmailLabel": "Email",
     "contactEmailPlaceholder": "email@example.com",
     "addressLabel": "Event venue address",
     "addressPlaceholder": "Street address, ward, district, city/province",
@@ -332,6 +343,11 @@
       "addressLabel": "Event address",
       "lookupButton": "Track booking status",
       "bookAnother": "Create another booking"
+    },
+    "bufferBar": {
+      "travel": "Travel, setup",
+      "event": "Event",
+      "pack": "Pack up"
     }
   },
   "lookup": {
@@ -361,7 +377,7 @@
       "title": "Admin / Support Sign In",
       "subtitle": "For staff managing schedules, verifying customer bookings and dispatching crews.",
       "emailLabel": "Email",
-      "emailPlaceholder": "admin@mediabooking.local",
+      "emailPlaceholder": "email@example.com",
       "passwordLabel": "Password",
       "forgotPassword": "Forgot password?",
       "passwordPlaceholder": "••••••••",
@@ -374,7 +390,7 @@
       "title": "Forgot Password",
       "subtitle": "Enter your admin account email to receive a password reset link.",
       "emailLabel": "Account email",
-      "emailPlaceholder": "admin@mediabooking.local",
+      "emailPlaceholder": "email@example.com",
       "failedFallback": "Unable to send request right now.",
       "submitting": "Sending...",
       "submitButton": "Send password reset link",
@@ -423,7 +439,7 @@
       "viewAllBookings": "View all bookings",
       "emptyPendingTitle": "No bookings pending verification",
       "emptyPendingDesc": "All new booking requests have been processed.",
-      "eventMeta": "{{serviceName}} • Event: {{start}} → {{end}} • {{price}}",
+      "eventMeta": "{{serviceName}} • Event: {{range}} • {{price}}",
       "addressPrefix": "Address: {{address}}",
       "handleAction": "Review"
     },
@@ -442,13 +458,25 @@
         "status": "Status",
         "actions": "Actions"
       },
-      "eventTimeRow": "Event: {{start}} → {{end}}",
-      "blockedTimeRow": "Reserved (±{{bufferMinutes}}m): {{start}} → {{end}}",
+      "eventTimeRow": "Event: {{range}}",
+      "blockedTimeRow": "Reserved (±{{bufferMinutes}}m): {{range}}",
       "unassigned": "Unassigned",
       "detailApprove": "Details / Review",
       "totalBookings": "Total {{total}} bookings",
       "statusUpdateError": "Failed to update booking status",
       "saveNotesError": "Unable to save notes",
+      "payment": {
+        "heading": "Payment record",
+        "depositLabel": "Deposit",
+        "receivedLabel": "Received",
+        "remainingLabel": "Remaining",
+        "noDeposit": "No deposit required",
+        "markDeposit": "Mark deposit paid",
+        "markPaid": "Mark paid in full",
+        "revertToDeposit": "Correct to: deposit only",
+        "revertToUnpaid": "Correct to: unpaid",
+        "saveError": "Unable to save payment status"
+      },
       "modal": {
         "title": "Booking {{code}}",
         "description": "{{name}} — {{phone}} ({{eventType}})",
@@ -471,6 +499,23 @@
         "confirmTransition": "Confirm status change",
         "saveAssignmentOnly": "Save assignment & notes only",
         "saveInternalNote": "Save internal notes"
+      },
+      "reschedule": {
+        "open": "Reschedule",
+        "heading": "Move to another date or time",
+        "dateLabel": "New date",
+        "startLabel": "Start time",
+        "endLabel": "End time",
+        "crewLabel": "Crew for the new time",
+        "blockedHint": "The crew will be reserved from {{start}} to {{end}}. Overlapping bookings are rejected.",
+        "notifyHint": "The customer is not notified automatically. Please call them after rescheduling.",
+        "confirm": "Confirm new time",
+        "success": "Rescheduled to {{start}}.",
+        "error": "Unable to reschedule",
+        "missingTimeError": "Please choose a date, start time and end time.",
+        "endBeforeStartError": "End time must be after start time.",
+        "pastError": "Cannot move the booking to a time in the past.",
+        "unchangedError": "The new time is the same as the current one."
       }
     },
     "calendar": {
@@ -524,7 +569,6 @@
       "subtitle": "Manage pricing, travel/setup buffers (±60 minutes default) and public visibility.",
       "addService": "Add service package",
       "emptyTitle": "No service packages yet",
-      "categoryRequiredError": "Please select a category",
       "createError": "Unable to create service package",
       "columns": {
         "name": "Package name",
@@ -542,14 +586,41 @@
       "deleteAria": "Delete service",
       "modalTitle": "Add New Service Package",
       "categoryLabel": "Category",
-      "mainEventTypeLabel": "Primary event type",
       "nameLabel": "Package name",
       "namePlaceholder": "e.g. 4K Festival Drone Filming",
       "priceLabel": "Reference price (VND)",
-      "bufferLabel": "Before & after buffer (minutes)",
       "shortDescLabel": "Short description",
       "fullDescLabel": "Detailed description",
-      "createButton": "Create package"
+      "createButton": "Create package",
+      "updateError": "Unable to save changes",
+      "editAction": "Edit",
+      "editModalTitle": "Edit service package",
+      "editHint": "A new price only applies to future bookings. Existing bookings keep their quote.",
+      "saveButton": "Save changes",
+      "eventTypesLabel": "Suitable event types",
+      "depositLabel": "Deposit (%)",
+      "durationLabel": "Suggested duration (minutes)",
+      "bufferBeforeLabel": "Setup time before (minutes)",
+      "bufferAfterLabel": "Wrap-up time after (minutes)",
+      "deliverablesLabel": "What the customer receives (one per line)",
+      "imageLabel": "Image link",
+      "imageHint": "Paste a direct link to an image file. Leave empty for no image.",
+      "imagePreviewAlt": "Service image preview",
+      "imageLoadError": "The image could not be loaded from this link",
+      "fieldErrors": {
+        "categoryId": "Please choose a category.",
+        "name": "The name must be 2 to 200 characters.",
+        "eventTypes": "Choose at least one event type.",
+        "basePriceVnd": "The price must be a whole number, 0 or more.",
+        "depositPercent": "The deposit must be 0 to 100%.",
+        "defaultDurationMinutes": "The duration must be 60 to 960 minutes.",
+        "bufferBeforeMinutes": "Setup time must be 0 to 360 minutes.",
+        "bufferAfterMinutes": "Wrap-up time must be 0 to 360 minutes.",
+        "shortDescription": "The short description must be 5 to 300 characters.",
+        "description": "The full description must be 10 to 5000 characters.",
+        "deliverables": "Each item can be at most 200 characters.",
+        "thumbnailUrl": "The image link must start with http:// or https:// and be at most 500 characters."
+      }
     },
     "users": {
       "title": "Admin & Support Accounts",
@@ -574,7 +645,7 @@
       "fullNameLabel": "Full name",
       "fullNamePlaceholder": "e.g. Nguyen Thi Support",
       "emailLabel": "Login email",
-      "emailPlaceholder": "cskh@mediabooking.local",
+      "emailPlaceholder": "email@example.com",
       "phoneLabel": "Phone number",
       "phonePlaceholder": "0912345678",
       "passwordLabel": "Initial password (leave blank to email invite)",

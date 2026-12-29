@@ -1,23 +1,21 @@
 import * as argon2 from 'argon2';
 import { PrismaClient, UserRole, UserStatus } from '@prisma/client';
+import { readSeedAdmin } from './seed-admin';
 import { generateUuidV7 } from '../src/common/utils/uuid.util';
 
 const prisma = new PrismaClient();
 
 async function seedAdmin(): Promise<void> {
-  const email = (process.env.SEED_ADMIN_EMAIL ?? 'admin@mediabooking.local').trim().toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD ?? 'Admin@123456!';
-  const fullName = process.env.SEED_ADMIN_NAME ?? 'Quản Trị Viên Hệ Thống';
-  const phone = process.env.SEED_ADMIN_PHONE ?? '0900000001';
-
   const existing = await prisma.user.findFirst({
-    where: { email, deletedAt: null },
+    where: { role: UserRole.ADMIN, deletedAt: null },
   });
 
   if (existing) {
-    console.log(`[seed] Admin already exists: ${email}`);
+    console.log(`[seed] Admin already exists: ${existing.email}`);
     return;
   }
+
+  const { email, password, fullName, phone } = readSeedAdmin(process.env);
 
   const passwordHash = await argon2.hash(password, {
     type: argon2.argon2id,

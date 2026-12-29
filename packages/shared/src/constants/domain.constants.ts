@@ -43,6 +43,15 @@ export const BOOKING_STATUS_TRANSITIONS: Record<BookingStatus, readonly BookingS
 export const PAYMENT_STATUSES = ['UNPAID', 'DEPOSIT_PAID', 'PAID', 'REFUNDED'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
+// Staff record payments by hand, so moving backwards is allowed to correct mistakes.
+// REFUNDED is not recordable yet: the refund process has not been defined.
+export const PAYMENT_STATUS_TRANSITIONS: Record<PaymentStatus, readonly PaymentStatus[]> = {
+  UNPAID: ['DEPOSIT_PAID', 'PAID'],
+  DEPOSIT_PAID: ['PAID', 'UNPAID'],
+  PAID: ['DEPOSIT_PAID', 'UNPAID'],
+  REFUNDED: [],
+};
+
 export const DAY_AVAILABILITY_STATUSES = ['AVAILABLE', 'LIMITED', 'FULL', 'CLOSED'] as const;
 export type DayAvailabilityStatus = (typeof DAY_AVAILABILITY_STATUSES)[number];
 

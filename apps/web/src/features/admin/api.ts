@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   AdminCreateUserInput,
   AdminUpdateBookingInput,
+  AdminUpdateBookingPaymentInput,
   AdminUpdateBookingStatusInput,
   AdminUpdateUserStatusInput,
   ChangePasswordInput,
@@ -93,6 +94,22 @@ export function useUpdateBookingStatus() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['admin', 'bookings'] });
       void qc.invalidateQueries({ queryKey: ['availability'] });
+    },
+  });
+}
+
+export function useUpdateBookingPayment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: AdminUpdateBookingPaymentInput }) =>
+      apiRequest<AdminBookingDto>(`/admin/bookings/${id}/payment`, {
+        method: 'PATCH',
+        body: payload,
+        auth: true,
+      }),
+    // Also refresh after a failure: a conflict means the list on screen is out of date
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['admin', 'bookings'] });
     },
   });
 }

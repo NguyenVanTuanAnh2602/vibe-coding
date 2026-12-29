@@ -53,10 +53,10 @@ test.describe('Guest Booking -> Lookup -> Admin Verification E2E', () => {
     await page.goto('/login');
     await page
       .getByLabel(/Email/i)
-      .fill(process.env.SEED_ADMIN_EMAIL ?? 'admin@mediabooking.local');
+      .fill(process.env.SEED_ADMIN_EMAIL ?? '');
     await page
       .getByLabel(/Mật khẩu/i)
-      .fill(process.env.SEED_ADMIN_PASSWORD ?? 'Admin@123456!');
+      .fill(process.env.SEED_ADMIN_PASSWORD ?? '');
     await page.getByRole('button', { name: /Đăng nhập/i }).click();
 
     await expect(page).toHaveURL(/\/admin$/, { timeout: 15_000 });

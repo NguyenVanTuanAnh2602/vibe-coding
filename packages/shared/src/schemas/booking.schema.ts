@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BOOKING_STATUSES, EVENT_TYPES } from '../constants/domain.constants';
+import { BOOKING_STATUSES, EVENT_TYPES, PAYMENT_STATUSES } from '../constants/domain.constants';
 import {
   isoDateSchema,
   isoDateTimeSchema,
@@ -74,6 +74,12 @@ export const adminUpdateBookingStatusSchema = z.object({
   quotedPriceVnd: z.coerce.number().int().min(0).optional(),
 });
 
+export const adminUpdateBookingPaymentSchema = z.object({
+  paymentStatus: z.enum(['UNPAID', 'DEPOSIT_PAID', 'PAID']),
+  // Status shown on the staff member's screen, so a stale screen cannot overwrite a newer record
+  expectedPaymentStatus: z.enum(PAYMENT_STATUSES),
+});
+
 export const adminUpdateBookingSchema = z
   .object({
     assignedCrewId: uuidSchema.nullable().optional(),
@@ -104,4 +110,5 @@ export type CreateGuestBookingInput = z.infer<typeof createGuestBookingSchema>;
 export type LookupBookingInput = z.infer<typeof lookupBookingSchema>;
 export type AdminListBookingsQuery = z.infer<typeof adminListBookingsQuerySchema>;
 export type AdminUpdateBookingStatusInput = z.infer<typeof adminUpdateBookingStatusSchema>;
+export type AdminUpdateBookingPaymentInput = z.infer<typeof adminUpdateBookingPaymentSchema>;
 export type AdminUpdateBookingInput = z.infer<typeof adminUpdateBookingSchema>;

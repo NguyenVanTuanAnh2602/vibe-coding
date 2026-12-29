@@ -35,6 +35,7 @@
 ```bash
 # 1. Tạo file biến môi trường từ file mẫu
 cp .env.example .env
+#    Mở .env, tự đặt SEED_ADMIN_EMAIL và SEED_ADMIN_PASSWORD (tài khoản quản trị của bạn)
 
 # 2. Cài đặt toàn bộ gói cho Monorepo
 pnpm install
@@ -51,13 +52,13 @@ pnpm db:seed
 pnpm dev
 ```
 
-### 3. Đường dẫn & Tài khoản mặc định (Local Dev)
+### 3. Đường dẫn (Local Dev)
 
 | Thành phần | URL | Ghi chú |
 | :--- | :--- | :--- |
 | **Trang khách hàng** | http://localhost:3000 | Xem dịch vụ, lịch Dương/Âm & đặt lịch Guest |
 | **Tra cứu đơn Guest** | http://localhost:3000/booking/lookup | Tra cứu bằng Mã đơn + SĐT |
-| **Cổng Quản trị / CSKH** | http://localhost:3000/admin | Email: `admin@mediabooking.local` / Mật khẩu: `Admin@123456!` |
+| **Cổng Quản trị / CSKH** | http://localhost:3000/admin | Đăng nhập bằng email và mật khẩu bạn tự đặt trong `.env` ở bước 1 |
 | **Swagger API Docs** | http://localhost:4000/api/v1/docs | Tài liệu OpenAPI tương tác |
 | **Health Ready Probe** | http://localhost:4000/api/v1/health/ready | Kiểm tra trạng thái PostgreSQL & Redis |
 | **Mailpit (Email Dev)** | http://localhost:8025 | Xem toàn bộ email báo CSKH / xác nhận khách / reset password |

@@ -1,42 +1,53 @@
 import * as React from 'react';
 import { cn } from '@/lib/format';
 
+type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
+type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
+
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
-  size?: 'sm' | 'md' | 'lg' | 'icon';
+  variant?: ButtonVariant;
+  size?: ButtonSize;
 }
 
-const variantClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
-  primary:
-    'bg-primary text-primary-foreground shadow-sm shadow-primary/25 hover:bg-red-700 active:scale-[0.99] focus-visible:ring-primary',
-  secondary:
-    'bg-zinc-900 text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] focus-visible:ring-zinc-700',
-  outline:
-    'border border-zinc-300 bg-white text-zinc-800 shadow-sm hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-950 focus-visible:ring-primary',
-  ghost:
-    'text-zinc-700 hover:bg-zinc-200/70 hover:text-zinc-950 focus-visible:ring-primary',
-  destructive:
-    'bg-destructive text-destructive-foreground shadow-sm hover:bg-red-800 focus-visible:ring-destructive',
+const variantClasses: Record<ButtonVariant, string> = {
+  primary: 'bg-primary text-primary-foreground hover:bg-red-700 active:bg-red-800',
+  secondary: 'bg-zinc-900 text-white hover:bg-zinc-700 active:bg-zinc-950',
+  outline: 'border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900 active:bg-zinc-100',
+  ghost: 'text-zinc-700 hover:bg-zinc-200/70 hover:text-zinc-950',
+  destructive: 'bg-destructive text-destructive-foreground hover:bg-red-800',
 };
 
-const sizeClasses: Record<NonNullable<ButtonProps['size']>, string> = {
-  sm: 'h-9 px-3.5 text-xs rounded-lg',
-  md: 'h-10 px-4 text-sm rounded-lg',
-  lg: 'h-12 px-6 text-sm sm:text-base rounded-xl',
-  icon: 'h-9 w-9 rounded-lg',
+const sizeClasses: Record<ButtonSize, string> = {
+  sm: 'h-9 px-3 text-[13px]',
+  md: 'h-11 px-4 text-sm',
+  lg: 'h-12 px-6 text-base',
+  icon: 'h-10 w-10',
 };
+
+/** Button look for links: `<Link className={buttonClasses({ variant: 'outline' })}>` */
+export function buttonClasses({
+  variant = 'primary',
+  size = 'md',
+  className,
+}: {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  className?: string;
+} = {}): string {
+  return cn(
+    'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg font-semibold transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50',
+    variantClasses[variant],
+    sizeClasses[size],
+    className,
+  );
+}
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = 'primary', size = 'md', type = 'button', ...props }, ref) => (
+  ({ className, variant, size, type = 'button', ...props }, ref) => (
     <button
       ref={ref}
       type={type}
-      className={cn(
-        'inline-flex cursor-pointer items-center justify-center gap-2 font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-        variantClasses[variant],
-        sizeClasses[size],
-        className,
-      )}
+      className={buttonClasses({ variant, size, className })}
       {...props}
     />
   ),

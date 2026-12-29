@@ -7,7 +7,7 @@ const booleanFromEnv = z
     return ['true', '1', 'yes'].includes(val.toLowerCase().trim());
   });
 
-export const envSchema = z.object({
+const baseEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   APP_TIMEZONE: z.string().min(1).default('Asia/Ho_Chi_Minh'),
 
@@ -50,11 +50,31 @@ export const envSchema = z.object({
   SMTP_SECURE: booleanFromEnv.default(false),
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
-  MAIL_FROM_NAME: z.string().min(1).default('Media Booking Studio'),
+  MAIL_FROM_NAME: z.string().min(1).default('Hồng Ân Media'),
   MAIL_FROM_ADDRESS: z.string().email().default('no-reply@mediabooking.local'),
   CSKH_NOTIFICATION_EMAIL: z.string().email().default('cskh@mediabooking.local'),
 
   NEXT_PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
+});
+
+/** Sample values that are fine on a developer machine but must never reach real customers. */
+export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
+  if (env.NODE_ENV !== 'production') return;
+
+  const reject = (key: keyof typeof env, message: string): void =>
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message });
+
+  for (const key of ['MAIL_FROM_ADDRESS', 'CSKH_NOTIFICATION_EMAIL'] as const) {
+    if (env[key].toLowerCase().endsWith('.local')) {
+      reject(key, 'is still the sample address; set a real email before going live');
+    }
+  }
+  if (/change_me|^dev_only/i.test(env.JWT_ACCESS_SECRET)) {
+    reject('JWT_ACCESS_SECRET', 'is still the sample secret; generate one with: openssl rand -hex 32');
+  }
+  if (env.DATABASE_URL.includes('mediabooking_dev_password')) {
+    reject('DATABASE_URL', 'still uses the sample database password; set your own POSTGRES_PASSWORD');
+  }
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
