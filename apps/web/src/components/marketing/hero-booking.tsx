@@ -10,6 +10,7 @@ import { STATUS_DOT, STATUS_LABEL_KEY } from '@/features/availability/status';
 import { solarIsoDateToLunar } from '@/features/availability/utils/lunar-calendar';
 import { useI18n, type MessageKey } from '@/i18n';
 import { cn, formatVnFullDateLabel } from '@/lib/format';
+import { webEnv } from '@/lib/env';
 
 const DAYS_SHOWN = 7;
 
@@ -49,7 +50,7 @@ export function HeroBooking({ today }: { today: string }) {
             {t('home.hero.title')}
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-hero-muted sm:text-lg">
-            {t('home.hero.description')}
+            {t('home.hero.description', { studioName: webEnv.NEXT_PUBLIC_STUDIO_NAME })}
           </p>
         </div>
 

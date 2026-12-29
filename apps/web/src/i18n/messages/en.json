@@ -250,8 +250,8 @@
       "bookLikeThis": "Book a similar shoot"
     },
     "hero": {
-      "title": "You pick the day, our crew handles the filming",
-      "description": "Video, photography, drone and livestream for weddings, funerals, festivals and corporate events. Pick an open day, send your request, and we call back to confirm.",
+      "title": "Keeping the days that matter",
+      "description": "{{studioName}} provides video, photography, drone and livestream services for weddings, funerals, festivals and events.",
       "pickDay": "Pick a day in the coming week",
       "fullCalendar": "See the full month",
       "bookDay": "Book {{date}}",

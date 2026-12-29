@@ -250,8 +250,8 @@
       "bookLikeThis": "Đặt lịch quay tương tự"
     },
     "hero": {
-      "title": "Bạn chọn ngày, ekip lo phần ghi hình",
-      "description": "Quay phim, chụp ảnh, flycam và livestream cho đám hỷ, đám hiếu, lễ hội và sự kiện. Chọn ngày còn trống, gửi yêu cầu, chúng tôi gọi lại để chốt.",
+      "title": "Giữ trọn ngày quan trọng",
+      "description": "{{studioName}} quay phim, chụp ảnh, flycam và livestream cho đám hỷ, đám hiếu, lễ hội và sự kiện.",
       "pickDay": "Chọn ngày trong tuần tới",
       "fullCalendar": "Xem cả tháng",
       "bookDay": "Đặt lịch ngày {{date}}",
