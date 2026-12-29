@@ -18,7 +18,10 @@ import { sha256Hex } from '../../common/utils/hash.util';
 import { buildVnDateTime, getAffectedVnDates } from '../../common/utils/time.util';
 import { generateBookingCode, generateUuidV7 } from '../../common/utils/uuid.util';
 import { AppConfigService } from '../../config/config.module';
-import { PrismaService } from '../../infrastructure/database/prisma.service';
+import {
+  PrismaService,
+  type PrismaTransactionClient,
+} from '../../infrastructure/database/prisma.service';
 import { CACHE_KEYS } from '../../infrastructure/redis/cache-keys';
 import { RedisService } from '../../infrastructure/redis/redis.service';
 import { AuditService } from '../audit/audit.service';
@@ -232,22 +235,14 @@ export class BookingsService {
     actor: AuthenticatedUser,
     meta: RequestMeta,
   ): Promise<AdminBookingView> {
-    const existing = await this.bookingsRepository.findById(id);
-    if (!existing) {
-      throw new AppException(
-        HttpStatus.NOT_FOUND,
-        ERROR_CODES.BOOKING_NOT_FOUND,
-        'Không tìm thấy đơn đặt lịch',
-      );
-    }
-
-    const fromStatus = existing.status as BookingStatus;
     const toStatus = input.status as BookingStatus;
-    assertValidBookingTransition(fromStatus, toStatus);
 
-    const affectedDates = getAffectedVnDates(existing.blockedStartAt, existing.blockedEndAt);
+    const { updated, fromStatus } = await this.prisma.$transaction(async (tx) => {
+      const existing = await this.loadBookingForEdit(tx, id, input.expectedUpdatedAt);
+      const fromStatus = existing.status as BookingStatus;
+      assertValidBookingTransition(fromStatus, toStatus);
 
-    const updated = await this.prisma.$transaction(async (tx) => {
+      const affectedDates = getAffectedVnDates(existing.blockedStartAt, existing.blockedEndAt);
       await this.prisma.acquireBookingDateLocks(tx, affectedDates);
 
       const crewIdToAssign =
@@ -281,7 +276,7 @@ export class BookingsService {
       }
 
       const now = new Date();
-      return this.bookingsRepository.updateWithHistory(
+      const updated = await this.bookingsRepository.updateWithHistory(
         tx,
         id,
         {
@@ -309,6 +304,7 @@ export class BookingsService {
           reason: input.reason,
         },
       );
+      return { updated, fromStatus };
     });
 
     await this.availabilityService.invalidateCache();
@@ -352,11 +348,17 @@ export class BookingsService {
     meta: RequestMeta,
   ): Promise<AdminBookingView> {
     const existing = await this.getAdminBookingById(id);
+    this.assertNotStale(existing.updatedAt, input.expectedUpdatedAt);
     const fromStatus = input.expectedPaymentStatus;
     const toStatus = input.paymentStatus;
     assertValidPaymentTransition(fromStatus, toStatus, existing.depositAmountVnd);
 
-    const saved = await this.bookingsRepository.updatePaymentStatus(id, fromStatus, toStatus);
+    const saved = await this.bookingsRepository.updatePaymentStatus(
+      id,
+      fromStatus,
+      toStatus,
+      input.expectedUpdatedAt ? new Date(input.expectedUpdatedAt) : undefined,
+    );
     if (!saved) {
       throw new AppException(
         HttpStatus.CONFLICT,
@@ -390,37 +392,30 @@ export class BookingsService {
     actor: AuthenticatedUser,
     meta: RequestMeta,
   ): Promise<AdminBookingView> {
-    const existing = await this.bookingsRepository.findById(id);
-    if (!existing) {
-      throw new AppException(
-        HttpStatus.NOT_FOUND,
-        ERROR_CODES.BOOKING_NOT_FOUND,
-        'Không tìm thấy đơn đặt lịch',
-      );
-    }
-
     const isRescheduling = Boolean(input.serviceStartAt && input.serviceEndAt);
-    const nextServiceStartAt = isRescheduling
-      ? new Date(input.serviceStartAt!)
-      : existing.serviceStartAt;
-    const nextServiceEndAt = isRescheduling
-      ? new Date(input.serviceEndAt!)
-      : existing.serviceEndAt;
-
-    const { blockedStartAt: nextBlockedStartAt, blockedEndAt: nextBlockedEndAt } =
-      computeBlockedWindow(
-        nextServiceStartAt,
-        nextServiceEndAt,
-        existing.bufferBeforeMinutes,
-        existing.bufferAfterMinutes,
-      );
-
-    const affectedDates = [
-      ...getAffectedVnDates(existing.blockedStartAt, existing.blockedEndAt),
-      ...getAffectedVnDates(nextBlockedStartAt, nextBlockedEndAt),
-    ];
 
     const updated = await this.prisma.$transaction(async (tx) => {
+      const existing = await this.loadBookingForEdit(tx, id, input.expectedUpdatedAt);
+      const nextServiceStartAt = isRescheduling
+        ? new Date(input.serviceStartAt!)
+        : existing.serviceStartAt;
+      const nextServiceEndAt = isRescheduling
+        ? new Date(input.serviceEndAt!)
+        : existing.serviceEndAt;
+
+      const { blockedStartAt: nextBlockedStartAt, blockedEndAt: nextBlockedEndAt } =
+        computeBlockedWindow(
+          nextServiceStartAt,
+          nextServiceEndAt,
+          existing.bufferBeforeMinutes,
+          existing.bufferAfterMinutes,
+        );
+
+      const affectedDates = [
+        ...getAffectedVnDates(existing.blockedStartAt, existing.blockedEndAt),
+        ...getAffectedVnDates(nextBlockedStartAt, nextBlockedEndAt),
+      ];
+
       await this.prisma.acquireBookingDateLocks(tx, affectedDates);
 
       if (isRescheduling && ['PENDING', 'CONFIRMED', 'IN_PROGRESS'].includes(existing.status)) {
@@ -514,6 +509,34 @@ export class BookingsService {
     });
 
     return mapBookingToAdminView(updated);
+  }
+
+  /** Decisions about an edit must use this copy: it cannot change until the transaction ends. */
+  private async loadBookingForEdit(
+    tx: PrismaTransactionClient,
+    id: string,
+    expectedUpdatedAt?: string,
+  ) {
+    const booking = await this.bookingsRepository.findByIdForUpdate(id, tx);
+    if (!booking) {
+      throw new AppException(
+        HttpStatus.NOT_FOUND,
+        ERROR_CODES.BOOKING_NOT_FOUND,
+        'Không tìm thấy đơn đặt lịch',
+      );
+    }
+    this.assertNotStale(booking.updatedAt, expectedUpdatedAt);
+    return booking;
+  }
+
+  private assertNotStale(updatedAt: Date, expectedUpdatedAt?: string): void {
+    if (expectedUpdatedAt && new Date(expectedUpdatedAt).getTime() !== updatedAt.getTime()) {
+      throw new AppException(
+        HttpStatus.CONFLICT,
+        ERROR_CODES.BOOKING_STALE,
+        'Đơn này vừa được người khác cập nhật. Vui lòng đóng và mở lại đơn để xem thông tin mới nhất',
+      );
+    }
   }
 
   private async enforceGuestBookingRateLimits(

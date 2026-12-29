@@ -41,44 +41,6 @@ export function intervalsOverlap(a: TimeInterval, b: TimeInterval): boolean {
 }
 
 /**
- * Sweep-Line algorithm computing the maximum number of concurrently active busy intervals
- * at any instant within the half-open window [window.startAt, window.endAt).
- */
-export function computePeakConcurrency(
-  window: TimeInterval,
-  busyIntervals: readonly TimeInterval[],
-): number {
-  const winStart = window.startAt.getTime();
-  const winEnd = window.endAt.getTime();
-  if (winEnd <= winStart) return 0;
-
-  const events: Array<{ time: number; delta: number }> = [];
-
-  for (const interval of busyIntervals) {
-    const start = Math.max(interval.startAt.getTime(), winStart);
-    const end = Math.min(interval.endAt.getTime(), winEnd);
-    if (end > start) {
-      events.push({ time: start, delta: 1 });
-      events.push({ time: end, delta: -1 });
-    }
-  }
-
-  // Sort by time ascending; process endings (-1) before starts (+1) at identical timestamps
-  events.sort((a, b) => (a.time !== b.time ? a.time - b.time : a.delta - b.delta));
-
-  let active = 0;
-  let peak = 0;
-  for (const event of events) {
-    active += event.delta;
-    if (active > peak) {
-      peak = active;
-    }
-  }
-
-  return peak;
-}
-
-/**
  * Splits a day's operating window [dayOpenAt, dayCloseAt) into merged contiguous timeline segments
  * showing remaining crew capacity (with zero customer PII).
  */

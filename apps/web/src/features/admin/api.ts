@@ -91,7 +91,8 @@ export function useUpdateBookingStatus() {
         body: payload,
         auth: true,
       }),
-    onSuccess: () => {
+    // Also refresh after a failure: a conflict means the list on screen is out of date
+    onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['admin', 'bookings'] });
       void qc.invalidateQueries({ queryKey: ['availability'] });
     },
@@ -123,7 +124,8 @@ export function useUpdateAdminBooking() {
         body: payload,
         auth: true,
       }),
-    onSuccess: () => {
+    // Also refresh after a failure: a conflict means the list on screen is out of date
+    onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['admin', 'bookings'] });
       void qc.invalidateQueries({ queryKey: ['availability'] });
     },

@@ -202,6 +202,15 @@ export class BookingsRepository {
     });
   }
 
+  /** Reads the booking and holds its row, so concurrent edits of it run one after the other. */
+  async findByIdForUpdate(
+    id: string,
+    tx: PrismaTransactionClient,
+  ): Promise<BookingWithRelations | null> {
+    await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${id}::uuid FOR UPDATE`;
+    return this.findById(id, tx);
+  }
+
   async listPaginated(params: {
     page: number;
     limit: number;
@@ -248,10 +257,15 @@ export class BookingsRepository {
     };
   }
 
-  /** Returns false when the payment status is no longer `from` (another staff member changed it). */
-  async updatePaymentStatus(id: string, from: PaymentStatus, to: PaymentStatus): Promise<boolean> {
+  /** Returns false when the booking is no longer in the expected state (someone else changed it). */
+  async updatePaymentStatus(
+    id: string,
+    from: PaymentStatus,
+    to: PaymentStatus,
+    expectedUpdatedAt?: Date,
+  ): Promise<boolean> {
     const { count } = await this.prisma.booking.updateMany({
-      where: { id, deletedAt: null, paymentStatus: from },
+      where: { id, deletedAt: null, paymentStatus: from, updatedAt: expectedUpdatedAt },
       data: { paymentStatus: to },
     });
     return count === 1;

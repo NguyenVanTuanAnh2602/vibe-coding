@@ -39,6 +39,7 @@ export function BookingPaymentPanel({
           payload: {
             paymentStatus: next,
             expectedPaymentStatus: paymentStatus,
+            expectedUpdatedAt: booking.updatedAt,
           },
         }),
       );

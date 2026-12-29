@@ -30,10 +30,10 @@ import { CrewsService } from '../crews/crews.service';
 import { ServicesService } from '../services/services.service';
 import type { RequestMeta } from '../users/users.service';
 import { AvailabilityRepository } from './availability.repository';
+import { countAvailableCrews, type CrewCommitment } from './crew-capacity';
 import {
   buildDayTimelineSegments,
   computeBlockedWindow,
-  computePeakConcurrency,
   intervalsOverlap,
   summarizeDayStatus,
   type TimeInterval,
@@ -258,7 +258,8 @@ export class AvailabilityService {
       bufferAfterMinutes,
     );
 
-    const totalCrews = await this.crewsService.getActiveCrewCount(tx);
+    const activeCrews = await this.crewsService.getActiveCrews(tx);
+    const totalCrews = activeCrews.length;
 
     const buildUnavailable = (
       reasonCode: string,
@@ -331,14 +332,13 @@ export class AvailabilityService {
       );
     }
 
-    const [blocks, bookings] = await Promise.all([
-      this.availabilityRepository.findOverlappingCalendarBlocks(blockedStartAt, blockedEndAt, tx),
-      this.availabilityRepository.findOverlappingActiveBookingWindows(
-        blockedStartAt,
-        blockedEndAt,
-        { excludeBookingId, tx },
-      ),
-    ]);
+    const activeCrewIds = activeCrews.map((c) => c.id);
+    const { blocks, commitments } = await this.loadCrewCommitments(
+      blockedStartAt,
+      blockedEndAt,
+      activeCrewIds,
+      { excludeBookingId, tx },
+    );
 
     const blockedWindow: TimeInterval = { startAt: blockedStartAt, endAt: blockedEndAt };
 
@@ -354,21 +354,14 @@ export class AvailabilityService {
       );
     }
 
-    const busyIntervals: TimeInterval[] = [
-      ...blocks
-        .filter((b) => b.crewId !== null && b.crew?.isActive)
-        .map((b) => ({ startAt: b.startAt, endAt: b.endAt })),
-      ...bookings.map((bk) => ({ startAt: bk.blockedStartAt, endAt: bk.blockedEndAt })),
-    ];
-
-    const peakBusyCrews = computePeakConcurrency(blockedWindow, busyIntervals);
-    const remainingCrews = Math.max(0, totalCrews - peakBusyCrews);
+    const remainingCrews = countAvailableCrews(blockedWindow, activeCrewIds, commitments);
+    const peakBusyCrews = totalCrews - remainingCrews;
 
     if (remainingCrews < 1) {
       const blockedRangeLabel = `${formatVnTimeHHmm(blockedStartAt)} - ${formatVnTimeHHmm(blockedEndAt)}`;
       return buildUnavailable(
         ERROR_CODES.BOOKING_SLOT_UNAVAILABLE,
-        `Khoảng giữ lịch ekip ${blockedRangeLabel} (đã bao gồm ${bufferBeforeMinutes} phút di chuyển trước & ${bufferAfterMinutes} phút sau) đã kín toàn bộ ${totalCrews}/${totalCrews} ekip. Vui lòng chọn khung giờ khác.`,
+        `Không còn ekip nào rảnh trọn khoảng giữ lịch ${blockedRangeLabel} (đã bao gồm ${bufferBeforeMinutes} phút di chuyển trước & ${bufferAfterMinutes} phút sau). Vui lòng chọn khung giờ khác.`,
         peakBusyCrews,
       );
     }
@@ -544,6 +537,49 @@ export class AvailabilityService {
     });
 
     return { deleted: true };
+  }
+
+  /**
+   * Loads everything that decides who can work in [startAt, endAt). Bookings without a crew can
+   * be moved between crews, so whatever overlaps them matters too, even outside the window.
+   */
+  private async loadCrewCommitments(
+    startAt: Date,
+    endAt: Date,
+    activeCrewIds: readonly string[],
+    options: { excludeBookingId?: string; tx?: PrismaTransactionClient },
+  ) {
+    const from = new Date(startAt);
+    const to = new Date(endAt);
+
+    for (;;) {
+      const [blocks, bookings] = await Promise.all([
+        this.availabilityRepository.findOverlappingCalendarBlocks(from, to, options.tx),
+        this.availabilityRepository.findOverlappingActiveBookingWindows(from, to, options),
+      ]);
+
+      const commitments: CrewCommitment[] = [
+        ...blocks
+          .filter((b) => b.crewId !== null && b.crew?.isActive)
+          .map((b) => ({ startAt: b.startAt, endAt: b.endAt, crewId: b.crewId })),
+        ...bookings.map((bk) => ({
+          startAt: bk.blockedStartAt,
+          endAt: bk.blockedEndAt,
+          // Work of a crew that is no longer active has to be handed to another crew
+          crewId:
+            bk.assignedCrewId && activeCrewIds.includes(bk.assignedCrewId)
+              ? bk.assignedCrewId
+              : null,
+        })),
+      ];
+
+      const flexible = commitments.filter((c) => c.crewId === null);
+      const nextFrom = Math.min(from.getTime(), ...flexible.map((c) => c.startAt.getTime()));
+      const nextTo = Math.max(to.getTime(), ...flexible.map((c) => c.endAt.getTime()));
+      if (nextFrom === from.getTime() && nextTo === to.getTime()) return { blocks, commitments };
+      from.setTime(nextFrom);
+      to.setTime(nextTo);
+    }
   }
 
   private async resolveBufferMinutes(serviceId?: string): Promise<{

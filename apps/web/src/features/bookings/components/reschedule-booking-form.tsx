@@ -51,7 +51,7 @@ export function RescheduleBookingForm({
     try {
       const updated = await updateBooking.mutateAsync({
         id: booking.id,
-        payload: buildReschedulePayload(values),
+        payload: { ...buildReschedulePayload(values), expectedUpdatedAt: booking.updatedAt },
       });
       setSuccess(
         t('admin.bookings.reschedule.success', {

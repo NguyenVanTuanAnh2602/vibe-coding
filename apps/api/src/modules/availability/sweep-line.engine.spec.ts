@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   buildDayTimelineSegments,
   computeBlockedWindow,
-  computePeakConcurrency,
   intervalsOverlap,
   summarizeDayStatus,
 } from './sweep-line.engine';
@@ -20,37 +19,6 @@ describe('sweep-line.engine', () => {
     const a = { startAt: vn('07:00'), endAt: vn('11:00') };
     const b = { startAt: vn('11:00'), endAt: vn('15:00') };
     expect(intervalsOverlap(a, b)).toBe(false);
-    expect(computePeakConcurrency(b, [a])).toBe(0);
-  });
-
-  it('accurately computes peak concurrency across 2 overlapping crews', () => {
-    const booking1 = { startAt: vn('07:00'), endAt: vn('11:00') };
-    const booking2 = { startAt: vn('09:00'), endAt: vn('13:00') };
-    const booking3Adjacent = { startAt: vn('11:00'), endAt: vn('15:00') };
-
-    // Between 09:00 and 11:00, booking1 & booking2 overlap (peak = 2)
-    expect(
-      computePeakConcurrency(
-        { startAt: vn('08:30'), endAt: vn('12:00') },
-        [booking1, booking2, booking3Adjacent],
-      ),
-    ).toBe(2);
-
-    // At 11:00, booking1 ends right as booking3Adjacent starts, so peak with booking2 is STILL 2!
-    expect(
-      computePeakConcurrency(
-        { startAt: vn('07:00'), endAt: vn('15:00') },
-        [booking1, booking2, booking3Adjacent],
-      ),
-    ).toBe(2);
-
-    // A new request in 13:00-15:00 only overlaps booking3Adjacent (peak = 1 < 2 crews -> AVAILABLE!)
-    expect(
-      computePeakConcurrency(
-        { startAt: vn('13:00'), endAt: vn('15:00') },
-        [booking1, booking2, booking3Adjacent],
-      ),
-    ).toBe(1);
   });
 
   it('builds merged day timeline segments with studio blocks and crew bookings', () => {

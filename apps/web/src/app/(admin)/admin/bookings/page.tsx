@@ -77,6 +77,7 @@ export default function AdminBookingsPage() {
       const updated = await statusMutation.mutateAsync({
         id: selected.id,
         payload: {
+          expectedUpdatedAt: selected.updatedAt,
           status: nextStatus as
             'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'REJECTED' | 'CANCELLED',
           assignedCrewId: assignedCrewId || null,
@@ -103,6 +104,7 @@ export default function AdminBookingsPage() {
       const updated = await updateMutation.mutateAsync({
         id: selected.id,
         payload: {
+          expectedUpdatedAt: selected.updatedAt,
           assignedCrewId: assignedCrewId || null,
           adminInternalNote: adminInternalNote.trim() || null,
           quotedPriceVnd: quotedPriceVnd ? Number(quotedPriceVnd) : undefined,

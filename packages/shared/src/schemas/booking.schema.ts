@@ -66,7 +66,12 @@ export const adminListBookingsQuerySchema = paginationQuerySchema.extend({
   search: z.string().trim().max(100).optional(),
 });
 
+// `updatedAt` of the booking shown on the staff member's screen, so a stale screen cannot overwrite
+// what a colleague has saved since
+const expectedUpdatedAt = isoDateTimeSchema.optional();
+
 export const adminUpdateBookingStatusSchema = z.object({
+  expectedUpdatedAt,
   status: z.enum(['CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED']),
   assignedCrewId: uuidSchema.nullable().optional(),
   reason: z.string().trim().max(500).optional(),
@@ -75,6 +80,7 @@ export const adminUpdateBookingStatusSchema = z.object({
 });
 
 export const adminUpdateBookingPaymentSchema = z.object({
+  expectedUpdatedAt,
   paymentStatus: z.enum(['UNPAID', 'DEPOSIT_PAID', 'PAID']),
   // Status shown on the staff member's screen, so a stale screen cannot overwrite a newer record
   expectedPaymentStatus: z.enum(PAYMENT_STATUSES),
@@ -82,6 +88,7 @@ export const adminUpdateBookingPaymentSchema = z.object({
 
 export const adminUpdateBookingSchema = z
   .object({
+    expectedUpdatedAt,
     assignedCrewId: uuidSchema.nullable().optional(),
     adminInternalNote: z.string().trim().max(2000).nullable().optional(),
     quotedPriceVnd: z.coerce.number().int().min(0).optional(),
