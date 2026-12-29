@@ -11,7 +11,7 @@ const LOCAL_URL = 'http://localhost:8080';
 function compose(args, { capture = false } = {}) {
   // Only .env.demo may fill the compose file, never leftovers from the shell
   const env = { ...process.env };
-  for (const key of ['POSTGRES_PASSWORD', 'JWT_ACCESS_SECRET', 'SEED_ADMIN_EMAIL', 'SEED_ADMIN_PASSWORD']) {
+  for (const key of ['POSTGRES_PASSWORD', 'JWT_ACCESS_SECRET']) {
     delete env[key];
   }
   const result = spawnSync(
@@ -41,19 +41,18 @@ function up() {
         '# Tự tạo cho bản dùng thử. Không đưa file này lên Git.',
         `POSTGRES_PASSWORD=${secret(24)}`,
         `JWT_ACCESS_SECRET=${secret(32)}`,
-        '# Tài khoản quản trị của bản dùng thử',
-        'SEED_ADMIN_EMAIL=admin@example.com',
-        `SEED_ADMIN_PASSWORD=Demo-${secret(10)}-1A`,
         '',
       ].join('\n'),
       { mode: 0o600 },
     );
   }
   compose(['up', '-d', '--build', '--wait', 'mailpit', 'caddy']);
+  // Runs first: the main seed then finds an admin and does not ask for SEED_ADMIN_*
+  compose(['exec', '-T', '-e', 'NODE_ENV=development', 'api', 'npx', 'tsx', 'prisma/simple-admin.ts']);
   compose(['exec', '-T', 'api', 'npx', 'tsx', 'prisma/seed.ts']);
   console.log(`
 Bản dùng thử đã chạy: ${LOCAL_URL}
-Trang quản trị:       ${LOCAL_URL}/admin (tài khoản trong file .env.demo)
+Trang quản trị:       ${LOCAL_URL}/admin (admin / 123456)
 Email thử:            http://localhost:8026
 Lấy link cho bạn bè:  pnpm demo:link`);
 }

@@ -16,6 +16,7 @@
     "db:migrate": "node prisma/run-with-env.mjs pnpm exec prisma migrate dev",
     "db:migrate:deploy": "node prisma/run-with-env.mjs pnpm exec prisma migrate deploy",
     "db:seed": "node prisma/run-with-env.mjs pnpm exec tsx prisma/seed.ts",
+    "db:simple-admin": "node prisma/run-with-env.mjs pnpm exec tsx prisma/simple-admin.ts",
     "db:studio": "node prisma/run-with-env.mjs pnpm exec prisma studio",
     "clean": "rimraf dist"
   },

@@ -376,7 +376,7 @@
     "login": {
       "title": "Đăng nhập Quản trị / CSKH",
       "subtitle": "Dành cho nhân sự quản lý lịch, xác minh đơn khách hàng và điều phối ekip.",
-      "emailLabel": "Email",
+      "emailLabel": "Email hoặc tên đăng nhập",
       "emailPlaceholder": "email@example.com",
       "passwordLabel": "Mật khẩu",
       "forgotPassword": "Quên mật khẩu?",

@@ -49,8 +49,6 @@ services:
       SMTP_PORT: 1025
       MAIL_FROM_ADDRESS: no-reply@example.com
       CSKH_NOTIFICATION_EMAIL: cskh@example.com
-      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL}
-      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
     depends_on:
       postgres:
         condition: service_healthy

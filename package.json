@@ -22,6 +22,7 @@
     "db:migrate": "pnpm --filter @media-booking/api db:migrate",
     "db:migrate:deploy": "pnpm --filter @media-booking/api db:migrate:deploy",
     "db:seed": "pnpm --filter @media-booking/api db:seed",
+    "db:simple-admin": "pnpm --filter @media-booking/api db:simple-admin",
     "db:studio": "pnpm --filter @media-booking/api db:studio",
     "infra:up": "docker compose -f infra/docker/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker/docker-compose.yml down",

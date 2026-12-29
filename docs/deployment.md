@@ -16,7 +16,7 @@ Tài liệu chia làm **2 chế độ** phù hợp với lộ trình của bạn
    ```
 2. Truy cập:
    - Trang khách hàng: `http://localhost:3000`
-   - Cổng Quản trị / CSKH: `http://localhost:3000/admin` (đăng nhập bằng `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` bạn tự đặt trong `.env`)
+   - Cổng Quản trị / CSKH: `http://localhost:3000/admin` (đăng nhập bằng `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` bạn tự đặt trong `.env`, hoặc chạy `pnpm db:simple-admin` để có tài khoản `admin` / `123456` trên máy cá nhân)
    - Hộp thư giả lập Mailpit (xem email xác nhận đặt lịch / quên mật khẩu): `http://localhost:8025`
 
 ### 1.2. Cho đồng nghiệp / bạn bè dùng thử trong cùng mạng Wi-Fi (LAN)
@@ -45,7 +45,7 @@ Bản dùng thử chạy hoàn toàn trong Docker, có database riêng nên đơ
    pnpm demo:down
    ```
 
-- Tài khoản quản trị nằm trong `.env.demo`, được tạo ngẫu nhiên ở lần chạy đầu. Ai có link cũng mở được trang đăng nhập, nên đừng đổi sang mật khẩu dễ đoán.
+- Trang quản trị: `admin` / `123456`. Ai có link cũng có thể đoán ra và xem hoặc xóa đơn, nên chỉ nhập tên, số điện thoại giả. Mỗi lần chạy `pnpm demo:up`, mật khẩu được đặt lại như trên.
 - Link chỉ hoạt động khi máy bạn đang bật và có mạng. Mỗi lần chạy `pnpm demo:link` sẽ có link mới, link cũ ngừng hoạt động.
 - Email không gửi ra ngoài; xem tại `http://localhost:8026`.
 - Sửa mã xong, chạy lại `pnpm demo:up` để cập nhật bản dùng thử.
