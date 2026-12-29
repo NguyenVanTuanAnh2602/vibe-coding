@@ -24,7 +24,7 @@ Khi chạy API ở chế độ dev (`pnpm dev:api`), tài liệu tương tác **
   "success": false,
   "error": {
     "code": "BOOKING_SLOT_UNAVAILABLE",
-    "message": "Khoảng giữ lịch ekip 07:00 - 11:00 đã kín toàn bộ 2/2 ekip.",
+    "message": "Không còn ekip nào rảnh trọn khoảng giữ lịch 07:00 - 11:00.",
     "details": [{ "field": "serviceStartAt", "message": "..." }]
   },
   "meta": {
@@ -36,9 +36,10 @@ Khi chạy API ở chế độ dev (`pnpm dev:api`), tài liệu tương tác **
 
 ## 2. Các quy tắc quan trọng khi gọi API
 - **Đặt lịch Guest (`POST /api/v1/bookings`):**
-  - Bắt buộc gửi header `Idempotency-Key: <uuid>` để tránh tạo đơn trùng khi người dùng bấm đúp hoặc mạng chập chờn.
+  - Bắt buộc gửi header `Idempotency-Key: <uuid>` để tránh tạo đơn trùng khi người dùng bấm đúp hoặc mạng chập chờn. Gửi lại cùng khóa và cùng nội dung sẽ nhận lại đúng đơn đã tạo; khi thử lại phải giữ nguyên khóa.
   - Bắt buộc các trường: `serviceId`, `eventType`, `serviceStartAt`, `serviceEndAt`, `contactName`, `contactPhone`, `eventLocationAddress`, `customerNote`.
   - Thời gian gửi chuẩn ISO-8601 có múi giờ Việt Nam (`2027-06-15T08:00:00+07:00`). Hệ thống tự cộng/trừ buffer (`±60 phút`) để tính `blockedStartAt` và `blockedEndAt`.
+- **Sửa đơn (`PATCH /api/v1/admin/bookings/...`):** gửi kèm `expectedUpdatedAt` (giá trị `updatedAt` đang hiển thị). Nếu người khác đã sửa đơn sau thời điểm đó, API trả `409 BOOKING_STALE` thay vì ghi đè.
 - **Xác thực Admin (`POST /api/v1/auth/login` & `/auth/refresh`):**
   - Trả `accessToken` trong body (dùng với `Authorization: Bearer <token>`) và đặt Refresh Token trong `HttpOnly` cookie `mb_refresh_token`.
   - Khi gọi `/auth/refresh` từ trình duyệt, nhớ bật `credentials: 'include'`.

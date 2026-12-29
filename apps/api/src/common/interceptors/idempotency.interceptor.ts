@@ -9,8 +9,7 @@ import { Reflector } from '@nestjs/core';
 import { ERROR_CODES } from '@media-booking/shared';
 import { Prisma } from '@prisma/client';
 import type { Response } from 'express';
-import { Observable, from, of } from 'rxjs';
-import { mergeMap } from 'rxjs/operators';
+import { Observable, from, lastValueFrom } from 'rxjs';
 import { PrismaService } from '../../infrastructure/database/prisma.service';
 import type { AuthenticatedUser } from '../decorators/current-user.decorator';
 import { IDEMPOTENT_KEY } from '../decorators/idempotent.decorator';
@@ -20,6 +19,18 @@ import { generateUuidV7 } from '../utils/uuid.util';
 import type { RequestWithId } from './request-id.interceptor';
 
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+/** Frees the key if the server stops halfway through a request. */
+const RESERVATION_TTL_MS = 60 * 1000;
+const WAIT_FOR_FIRST_REQUEST_MS = 10 * 1000;
+const POLL_INTERVAL_MS = 200;
+/** `responseStatus` of a key whose first request has not finished yet. */
+const IN_PROGRESS = 0;
+
+interface RequestIdentity {
+  key: string;
+  scopeKey: string;
+  path: string;
+}
 
 @Injectable()
 export class IdempotencyInterceptor implements NestInterceptor {
@@ -62,72 +73,112 @@ export class IdempotencyInterceptor implements NestInterceptor {
       );
     }
 
-    const scopeKey = request.user?.id
-      ? `user:${request.user.id}`
-      : `guest:${sha256Hex(request.ip ?? 'unknown').slice(0, 32)}`;
-    const path = request.path;
+    // Guests are not scoped by IP: a phone that switches from Wi-Fi to 4G must still match its retry.
+    // A replay needs the same key AND the same full request body, so nobody else can read it.
+    const scopeKey = request.user?.id ? `user:${request.user.id}` : 'guest';
     const requestHash = sha256Hex(JSON.stringify(request.body ?? {}));
 
     return from(
-      this.prisma.idempotencyKey.findUnique({
-        where: {
-          key_scopeKey_path: {
-            key: rawKey,
-            scopeKey,
-            path,
-          },
-        },
-      }),
-    ).pipe(
-      mergeMap((existing) => {
-        if (existing && existing.expiresAt.getTime() > Date.now()) {
-          if (existing.requestHash !== requestHash) {
-            throw new AppException(
-              HttpStatus.CONFLICT,
-              ERROR_CODES.IDEMPOTENCY_KEY_CONFLICT,
-              'Idempotency-Key đã được sử dụng với dữ liệu yêu cầu khác',
-            );
-          }
+      this.handleOnce(
+        { key: rawKey, scopeKey, path: request.path },
+        request.method,
+        requestHash,
+        response,
+        next,
+      ),
+    );
+  }
+
+  private async handleOnce(
+    identity: RequestIdentity,
+    method: string,
+    requestHash: string,
+    response: Response,
+    next: CallHandler,
+  ): Promise<unknown> {
+    const deadline = Date.now() + WAIT_FOR_FIRST_REQUEST_MS;
+    let reservationId = await this.reserve(identity, method, requestHash);
+
+    while (!reservationId) {
+      const existing = await this.prisma.idempotencyKey.findUnique({
+        where: { key_scopeKey_path: identity },
+      });
+
+      if (existing && existing.expiresAt.getTime() > Date.now()) {
+        if (existing.requestHash !== requestHash) {
+          throw new AppException(
+            HttpStatus.CONFLICT,
+            ERROR_CODES.IDEMPOTENCY_KEY_CONFLICT,
+            'Idempotency-Key đã được sử dụng với dữ liệu yêu cầu khác',
+          );
+        }
+        if (existing.responseStatus !== IN_PROGRESS) {
           response.status(existing.responseStatus);
           response.setHeader('X-Idempotent-Replay', 'true');
-          return of(existing.responseBody);
+          return existing.responseBody;
         }
+        if (Date.now() >= deadline) {
+          throw new AppException(
+            HttpStatus.CONFLICT,
+            ERROR_CODES.IDEMPOTENCY_REQUEST_IN_PROGRESS,
+            'Yêu cầu trước đó đang được xử lý. Vui lòng thử lại sau ít giây',
+          );
+        }
+        await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+      } else if (existing) {
+        await this.prisma.idempotencyKey.deleteMany({
+          where: { id: existing.id, expiresAt: existing.expiresAt },
+        });
+      }
+      // The first request may have failed and released the key, or its record has expired
+      reservationId = await this.reserve(identity, method, requestHash);
+    }
 
-        return next.handle().pipe(
-          mergeMap((result: unknown) =>
-            from(
-              this.prisma.idempotencyKey
-                .upsert({
-                  where: {
-                    key_scopeKey_path: {
-                      key: rawKey,
-                      scopeKey,
-                      path,
-                    },
-                  },
-                  update: {
-                    requestHash,
-                    responseStatus: response.statusCode,
-                    responseBody: result as Prisma.InputJsonValue,
-                    expiresAt: new Date(Date.now() + IDEMPOTENCY_TTL_MS),
-                  },
-                  create: {
-                    id: generateUuidV7(),
-                    key: rawKey,
-                    scopeKey,
-                    method: request.method,
-                    path,
-                    requestHash,
-                    responseStatus: response.statusCode,
-                    responseBody: result as Prisma.InputJsonValue,
-                    expiresAt: new Date(Date.now() + IDEMPOTENCY_TTL_MS),
-                  },
-                })
-                .catch(() => undefined),
-            ).pipe(mergeMap(() => of(result))),
-          ),
-        );
-      }),
-    );
+    let result: unknown;
+    try {
+      result = await lastValueFrom(next.handle());
+    } catch (error) {
+      // Nothing was created, so the same key may be tried again
+      await this.prisma.idempotencyKey
+        .deleteMany({ where: { id: reservationId } })
+        .catch(() => undefined);
+      throw error;
+    }
+
+    await this.prisma.idempotencyKey
+      .updateMany({
+        where: { id: reservationId },
+        data: {
+          responseStatus: response.statusCode,
+          responseBody: result as Prisma.InputJsonValue,
+          expiresAt: new Date(Date.now() + IDEMPOTENCY_TTL_MS),
+        },
+      })
+      .catch(() => undefined);
+    return result;
+  }
+
+  /** Claims the key before any work starts; the unique index lets exactly one request win. */
+  private async reserve(
+    identity: RequestIdentity,
+    method: string,
+    requestHash: string,
+  ): Promise<string | null> {
+    const id = generateUuidV7();
+    const { count } = await this.prisma.idempotencyKey.createMany({
+      data: [
+        {
+          id,
+          ...identity,
+          method,
+          requestHash,
+          responseStatus: IN_PROGRESS,
+          responseBody: {},
+          expiresAt: new Date(Date.now() + RESERVATION_TTL_MS),
+        },
+      ],
+      skipDuplicates: true,
+    });
+    return count === 1 ? id : null;
   }
 }

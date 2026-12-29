@@ -1,13 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Clock, PhoneCall, Video } from 'lucide-react';
+import { PhoneCall } from 'lucide-react';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/feedback/states';
+import { AdminPageHeader } from '@/components/layout/admin-page-header';
+import { buttonClasses } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { useAdminBookings, useAdminCrews } from '@/features/admin/api';
 import { BookingStatusBadge } from '@/features/bookings/components/booking-status-badge';
 import { useI18n } from '@/i18n';
-import { formatVnDateTime, formatVnd } from '@/lib/format';
+import { cn, formatVnd, formatVnDateTimeRange } from '@/lib/format';
 
 export default function AdminDashboardPage() {
   const { locale, t } = useI18n();
@@ -17,86 +19,63 @@ export default function AdminDashboardPage() {
 
   const activeCrews = (crewsQuery.data ?? []).filter((c) => c.isActive).length;
 
+  const pendingTotal = pendingQuery.data?.pagination.total;
+  const stats = [
+    { label: t('admin.dashboard.statPending'), value: pendingTotal, urgent: Boolean(pendingTotal) },
+    {
+      label: t('admin.dashboard.statConfirmed'),
+      value: confirmedQuery.data?.pagination.total,
+      urgent: false,
+    },
+    {
+      label: t('admin.dashboard.statActiveCrews'),
+      value: crewsQuery.data ? activeCrews : undefined,
+      urgent: false,
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="border-b border-zinc-200 pb-4">
-        <span className="inline-block h-1 w-10 rounded-full bg-primary" aria-hidden="true" />
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-zinc-950">
-          {t('admin.dashboard.title')}
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600">{t('admin.dashboard.subtitle')}</p>
-      </div>
+      <AdminPageHeader
+        title={t('admin.dashboard.title')}
+        subtitle={t('admin.dashboard.subtitle')}
+      />
 
-      {/* Stat Cards */}
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="border-l-4 border-l-amber-500">
-          <CardContent className="flex items-center justify-between p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                {t('admin.dashboard.statPending')}
-              </p>
-              <p className="mt-1.5 font-mono text-3xl font-extrabold text-amber-600">
-                {pendingQuery.data?.pagination.total ?? t('common.dash')}
-              </p>
-            </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/70">
-              <Clock className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-emerald-600">
-          <CardContent className="flex items-center justify-between p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                {t('admin.dashboard.statConfirmed')}
-              </p>
-              <p className="mt-1.5 font-mono text-3xl font-extrabold text-emerald-600">
-                {confirmedQuery.data?.pagination.total ?? t('common.dash')}
-              </p>
-            </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="border-l-4 border-l-primary">
-          <CardContent className="flex items-center justify-between p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                {t('admin.dashboard.statActiveCrews')}
-              </p>
-              <p className="mt-1.5 font-mono text-3xl font-extrabold text-primary">
-                {crewsQuery.data ? activeCrews : t('common.dash')}
-              </p>
-            </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-primary ring-1 ring-red-200/70">
-              <Video className="h-5 w-5" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <dl className="grid divide-y divide-zinc-200 rounded-2xl border border-zinc-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="flex items-center justify-between gap-3 p-5 sm:flex-col-reverse sm:items-start sm:justify-end sm:gap-1"
+          >
+            <dt className="text-sm text-zinc-600">{stat.label}</dt>
+            <dd
+              className={cn(
+                'font-mono text-4xl font-bold tracking-tight',
+                stat.urgent && 'text-primary',
+              )}
+            >
+              {stat.value ?? t('common.dash')}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       {/* Pending bookings queue */}
       <Card>
         <CardHeader className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-zinc-950">
-              {t('admin.dashboard.pendingListTitle')}
-            </h2>
+            <h2 className="text-lg font-bold">{t('admin.dashboard.pendingListTitle')}</h2>
             <p className="text-xs text-zinc-500">{t('admin.dashboard.pendingListSubtitle')}</p>
           </div>
           <Link
             href="/admin/bookings"
-            className="inline-flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:border-primary hover:text-primary"
+            className={buttonClasses({ variant: 'outline', size: 'sm' })}
           >
             {t('admin.dashboard.viewAllBookings')}
-            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </CardHeader>
 
-        <CardContent className="pt-4">
+        <CardContent className="pb-1 pt-1">
           {pendingQuery.isLoading ? (
             <TableSkeleton rows={4} />
           ) : pendingQuery.isError ? (
@@ -116,38 +95,37 @@ export default function AdminDashboardPage() {
                   key={bk.id}
                   className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-primary">
-                        {bk.bookingCode}
-                      </span>
+                      <span className="font-mono text-sm font-semibold">{bk.bookingCode}</span>
                       <BookingStatusBadge status={bk.status} />
                       <span className="text-sm font-semibold text-zinc-900">{bk.contactName}</span>
                     </div>
-                    <p className="text-xs text-zinc-600">
+                    <p className="text-sm text-zinc-600">
                       {t('admin.dashboard.eventMeta', {
                         serviceName: bk.service.name,
-                        start: formatVnDateTime(bk.serviceStartAt),
-                        end: formatVnDateTime(bk.serviceEndAt),
+                        range: formatVnDateTimeRange(bk.serviceStartAt, bk.serviceEndAt),
                         price: formatVnd(bk.quotedPriceVnd, locale),
                       })}
                     </p>
-                    <p className="line-clamp-1 text-xs text-zinc-500">
-                      {t('admin.dashboard.addressPrefix', { address: bk.eventLocationAddress })}
+                    <p className="line-clamp-1 text-sm text-zinc-600">
+                      {t('admin.dashboard.addressPrefix', {
+                        address: bk.eventLocationAddress,
+                      })}
                     </p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
                     <a
                       href={`tel:${bk.contactPhone}`}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-300 bg-zinc-50 px-3 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-400 hover:bg-zinc-100"
+                      className={buttonClasses({ variant: 'outline', size: 'sm' })}
                     >
-                      <PhoneCall className="h-3.5 w-3.5 text-primary" />
+                      <PhoneCall className="h-3.5 w-3.5" />
                       <span className="font-mono">{bk.contactPhone}</span>
                     </a>
                     <Link
                       href="/admin/bookings"
-                      className="inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-xs font-semibold text-white shadow-sm shadow-primary/20 transition-colors hover:bg-red-700"
+                      className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                     >
                       {t('admin.dashboard.handleAction')}
                     </Link>

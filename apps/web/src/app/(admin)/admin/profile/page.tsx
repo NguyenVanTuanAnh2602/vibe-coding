@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { KeyRound, Laptop, Save, Trash2 } from 'lucide-react';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/feedback/states';
+import { AdminPageHeader } from '@/components/layout/admin-page-header';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/form-controls';
@@ -67,18 +68,14 @@ export default function AdminProfilePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <div className="border-b border-zinc-200 pb-4">
-        <span className="inline-block h-1 w-10 rounded-full bg-primary" aria-hidden="true" />
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-zinc-950">
-          {t('admin.profile.title')}
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600">{t('admin.profile.subtitle')}</p>
-      </div>
+      <AdminPageHeader title={t('admin.profile.title')} subtitle={t('admin.profile.subtitle')} />
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <h2 className="text-base font-semibold">{t('admin.profile.personalInfoTitle')}</h2>
+            <h2 className="font-display text-lg font-bold">
+              {t('admin.profile.personalInfoTitle')}
+            </h2>
           </CardHeader>
           <CardContent>
             <form onSubmit={(e) => void handleSaveProfile(e)} className="space-y-4">
@@ -90,11 +87,7 @@ export default function AdminProfilePage() {
                 <Label htmlFor="pfName" required>
                   {t('admin.profile.fullNameLabel')}
                 </Label>
-                <Input
-                  id="pfName"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
+                <Input id="pfName" value={fullName} onChange={(e) => setFullName(e.target.value)} />
               </div>
               <div>
                 <Label htmlFor="pfPhone">{t('admin.profile.phoneLabel')}</Label>
@@ -112,7 +105,9 @@ export default function AdminProfilePage() {
 
         <Card>
           <CardHeader>
-            <h2 className="text-base font-semibold">{t('admin.profile.changePasswordTitle')}</h2>
+            <h2 className="font-display text-lg font-bold">
+              {t('admin.profile.changePasswordTitle')}
+            </h2>
           </CardHeader>
           <CardContent>
             <form onSubmit={(e) => void handleChangePassword(e)} className="space-y-4">
@@ -154,7 +149,9 @@ export default function AdminProfilePage() {
       {/* Active Sessions */}
       <Card>
         <CardHeader>
-          <h2 className="text-base font-semibold">{t('admin.profile.activeSessionsTitle')}</h2>
+          <h2 className="font-display text-lg font-bold">
+            {t('admin.profile.activeSessionsTitle')}
+          </h2>
         </CardHeader>
         <CardContent>
           {sessionsQuery.isLoading ? (
@@ -171,7 +168,7 @@ export default function AdminProfilePage() {
               {sessionsQuery.data.map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="flex items-start gap-2.5">
-                    <Laptop className="mt-0.5 h-4 w-4 text-primary shrink-0" />
+                    <Laptop className="mt-0.5 h-4 w-4 text-zinc-500 shrink-0" />
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-xs sm:text-sm line-clamp-1">
@@ -196,7 +193,7 @@ export default function AdminProfilePage() {
                       aria-label={t('admin.profile.revokeSessionAria')}
                       onClick={() => revokeSession.mutate(s.id)}
                     >
-                      <Trash2 className="h-4 w-4 text-rose-600" />
+                      <Trash2 className="h-4 w-4 text-zinc-600" />
                     </Button>
                   ) : null}
                 </div>

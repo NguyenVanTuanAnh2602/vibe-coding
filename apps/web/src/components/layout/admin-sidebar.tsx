@@ -6,7 +6,6 @@ import { useState } from 'react';
 import {
   Briefcase,
   CalendarClock,
-  Camera,
   ClipboardList,
   ExternalLink,
   LayoutDashboard,
@@ -28,13 +27,34 @@ const ADMIN_NAV: readonly {
   icon: typeof LayoutDashboard;
   exact?: boolean;
 }[] = [
-  { href: '/admin', labelKey: 'admin.sidebar.nav.dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/admin/bookings', labelKey: 'admin.sidebar.nav.bookings', icon: ClipboardList },
-  { href: '/admin/calendar', labelKey: 'admin.sidebar.nav.calendar', icon: CalendarClock },
+  {
+    href: '/admin',
+    labelKey: 'admin.sidebar.nav.dashboard',
+    icon: LayoutDashboard,
+    exact: true,
+  },
+  {
+    href: '/admin/bookings',
+    labelKey: 'admin.sidebar.nav.bookings',
+    icon: ClipboardList,
+  },
+  {
+    href: '/admin/calendar',
+    labelKey: 'admin.sidebar.nav.calendar',
+    icon: CalendarClock,
+  },
   { href: '/admin/crews', labelKey: 'admin.sidebar.nav.crews', icon: Video },
-  { href: '/admin/services', labelKey: 'admin.sidebar.nav.services', icon: Briefcase },
+  {
+    href: '/admin/services',
+    labelKey: 'admin.sidebar.nav.services',
+    icon: Briefcase,
+  },
   { href: '/admin/users', labelKey: 'admin.sidebar.nav.users', icon: Users },
-  { href: '/admin/profile', labelKey: 'admin.sidebar.nav.profile', icon: UserCog },
+  {
+    href: '/admin/profile',
+    labelKey: 'admin.sidebar.nav.profile',
+    icon: UserCog,
+  },
 ];
 
 export function AdminSidebar() {
@@ -50,18 +70,15 @@ export function AdminSidebar() {
   };
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-zinc-950 p-4 text-zinc-200">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-zinc-950 p-4 text-zinc-300">
       <div>
-        <div className="flex items-center justify-between border-b border-zinc-800/90 pb-5">
-          <Link href="/admin" className="flex items-center gap-2.5 font-bold text-white">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-md shadow-primary/30">
-              <Camera className="h-4 w-4" />
-            </span>
-            <span className="text-sm tracking-tight">{t('admin.sidebar.brandTitle')}</span>
+        <div className="flex items-center justify-between px-3 pb-3 pt-2">
+          <Link href="/admin" className="flex items-center font-display text-lg font-extrabold">
+            <span className="tracking-tight text-white">{t('admin.sidebar.brandTitle')}</span>
           </Link>
           <button
             type="button"
-            className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white lg:hidden"
+            className="cursor-pointer rounded-lg p-2.5 text-zinc-300 hover:bg-zinc-800 hover:text-white lg:hidden"
             onClick={() => setMobileOpen(false)}
             aria-label={t('admin.sidebar.closeNavAria')}
           >
@@ -72,19 +89,17 @@ export function AdminSidebar() {
         <nav className="mt-4 space-y-1" aria-label={t('admin.sidebar.navAria')}>
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
-            const active = item.exact
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
+            const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  'flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150',
+                  'flex items-center min-h-11 gap-3 rounded-lg px-3 text-sm font-medium transition-colors duration-150',
                   active
-                    ? 'bg-primary text-white shadow-md shadow-primary/25'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-white',
+                    ? 'bg-white text-zinc-950'
+                    : 'text-zinc-300 hover:bg-zinc-800 hover:text-white',
                 )}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -95,28 +110,28 @@ export function AdminSidebar() {
         </nav>
       </div>
 
-      <div className="space-y-3 border-t border-zinc-800/90 pt-4">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-medium text-zinc-400">{t('language.label')}</span>
+      <div className="mt-6 border-t border-zinc-800 pt-3">
+        <div className="flex items-center justify-between px-3">
+          <span className="text-sm">{t('language.label')}</span>
           <LanguageSwitcher tone="dark" />
         </div>
 
         <Link
           href="/"
           target="_blank"
-          className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/70 px-3.5 py-2.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
+          className="flex min-h-11 items-center justify-between rounded-lg px-3 text-sm font-medium transition-colors hover:bg-zinc-800 hover:text-white"
         >
           <span>{t('admin.sidebar.viewCustomerSite')}</span>
-          <ExternalLink className="h-3.5 w-3.5 text-primary" />
+          <ExternalLink className="h-4 w-4" />
         </Link>
 
         {user ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/80 p-3.5">
-            <p className="truncate text-sm font-bold text-white">{user.fullName}</p>
-            <p className="truncate text-xs text-zinc-400">{user.email}</p>
+          <div className="mt-2 border-t border-zinc-800 px-3 pt-4">
+            <p className="truncate text-sm font-semibold text-white">{user.fullName}</p>
+            <p className="truncate text-[13px] text-zinc-400">{user.email}</p>
             <button
               type="button"
-              className="mt-3 inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-xs font-semibold text-zinc-200 transition-colors hover:border-primary hover:bg-primary hover:text-white"
+              className="mt-3 inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-700 text-sm font-semibold text-white transition-colors hover:border-white"
               onClick={() => void handleLogout()}
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -131,20 +146,17 @@ export function AdminSidebar() {
   return (
     <>
       {/* Mobile top bar */}
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-zinc-800 border-t-2 border-t-primary bg-zinc-950 px-4 text-white lg:hidden">
-        <div className="flex items-center gap-2 text-sm font-bold">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary text-white">
-            <Camera className="h-4 w-4" />
-          </span>
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between bg-zinc-950 px-4 text-white lg:hidden">
+        <div className="flex items-center font-display text-base font-extrabold">
           <span>{t('admin.sidebar.mobileBrandTitle')}</span>
         </div>
         <button
           type="button"
-          className="cursor-pointer rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-zinc-100"
+          className="cursor-pointer -mr-2 rounded-lg p-2.5"
           onClick={() => setMobileOpen(true)}
           aria-label={t('admin.sidebar.openNavAria')}
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-6 w-6" />
         </button>
       </div>
 
@@ -152,18 +164,16 @@ export function AdminSidebar() {
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-zinc-950/60"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] border-r border-zinc-800 bg-zinc-950 shadow-2xl">
-            {navContent}
-          </aside>
+          <aside className="relative z-10 w-72 max-w-[85vw] shadow-2xl">{navContent}</aside>
         </div>
       ) : null}
 
       {/* Desktop fixed sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-zinc-800 bg-zinc-950 lg:block">
+      <aside className="hidden w-64 shrink-0 bg-zinc-950 lg:block">
         <div className="sticky top-0 h-screen">{navContent}</div>
       </aside>
     </>

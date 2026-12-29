@@ -1,57 +1,42 @@
 'use client';
 
-import { Calendar, Clock, Users } from 'lucide-react';
 import { EmptyState, ErrorState } from '@/components/feedback/states';
-import { Badge, Skeleton } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/card';
 import { useI18n } from '@/i18n';
 import { cn, formatVnFullDateLabel, formatVnTime } from '@/lib/format';
 import { useDayAvailability } from '../api';
+import type { TimelineSegmentDto } from '../types';
 import { solarIsoDateToLunar } from '../utils/lunar-calendar';
 
-export function DayTimelineView({
-  date,
-  serviceId,
-}: {
-  date: string;
-  serviceId?: string;
-}) {
+type SegmentState = 'open' | 'partial' | 'full' | 'closed';
+
+function segmentState(seg: TimelineSegmentDto): SegmentState {
+  if (seg.isClosed) return 'closed';
+  if (seg.isFullyBooked) return 'full';
+  return seg.busyCrews > 0 ? 'partial' : 'open';
+}
+
+const SEGMENT_FILL: Record<SegmentState, string> = {
+  open: 'bg-emerald-500',
+  partial: 'bg-amber-400',
+  full: 'bg-red-600',
+  closed: 'bg-zinc-300',
+};
+
+export function DayTimelineView({ date, serviceId }: { date: string; serviceId?: string }) {
   const { locale, t } = useI18n();
   const dayQuery = useDayAvailability(date, serviceId);
   const lunar = solarIsoDateToLunar(date, locale);
 
   return (
-    <div className="rounded-2xl border border-zinc-200/90 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-200 pb-4">
-        <div>
-          <div className="flex items-center gap-2 text-sm font-bold text-zinc-950 sm:text-base">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-primary">
-              <Calendar className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span>{formatVnFullDateLabel(date, locale)}</span>
-          </div>
-          <p className="mt-1.5 text-xs font-semibold text-primary">
-            {t('calendar.lunar.canChiDayLine', {
-              fullLabel: lunar.fullLabel,
-              canChiDay: lunar.canChiDay,
-            })}
-          </p>
-        </div>
-
-        {dayQuery.data ? (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Badge variant="muted">
-              <Clock className="h-3 w-3 text-primary" />
-              <span className="font-mono">
-                {dayQuery.data.openTime} – {dayQuery.data.closeTime}
-              </span>
-            </Badge>
-            <Badge variant="info">
-              <Users className="h-3 w-3" />
-              {t('calendar.timeline.activeCrews', { count: dayQuery.data.totalCrews })}
-            </Badge>
-          </div>
-        ) : null}
-      </div>
+    <div className="rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5">
+      <h2 className="text-xl font-bold tracking-tight">{formatVnFullDateLabel(date, locale)}</h2>
+      <p className="mt-1 text-sm text-zinc-600">
+        {t('calendar.lunar.canChiDayLine', {
+          fullLabel: lunar.fullLabel,
+          canChiDay: lunar.canChiDay,
+        })}
+      </p>
 
       <div className="mt-4">
         {dayQuery.isLoading ? (
@@ -77,58 +62,63 @@ export function DayTimelineView({
             description={t('calendar.timeline.noSlotsDesc')}
           />
         ) : (
-          <div className="space-y-2.5">
-            <p className="text-xs font-medium text-zinc-500">
-              {t('calendar.timeline.intro', {
-                bufferMinutes: dayQuery.data.bufferBeforeMinutes,
-              })}
-            </p>
-            <div className="space-y-2">
-              {dayQuery.data.segments.map((seg, idx) => {
-                const startLabel = formatVnTime(seg.startAt);
-                const endLabel = formatVnTime(seg.endAt);
-                const variant = seg.isClosed
-                  ? 'muted'
-                  : seg.isFullyBooked
-                    ? 'danger'
-                    : seg.busyCrews > 0
-                      ? 'warning'
-                      : 'success';
-
-                const text = seg.isClosed
-                  ? t('calendar.timeline.closed')
-                  : seg.isFullyBooked
-                    ? t('calendar.timeline.fullyBooked')
-                    : seg.busyCrews > 0
-                      ? t('calendar.timeline.remainingCrews', {
-                          remaining: seg.remainingCrews,
-                          total: dayQuery.data.totalCrews,
-                        })
-                      : t('calendar.timeline.allCrewsAvailable', {
-                          remaining: seg.remainingCrews,
-                          total: dayQuery.data.totalCrews,
-                        });
-
+          <div>
+            <div
+              className="flex justify-between font-mono text-xs text-zinc-600"
+              aria-hidden="true"
+            >
+              <span>{dayQuery.data.openTime}</span>
+              <span className="font-sans">
+                {t('calendar.timeline.activeCrews', {
+                  count: dayQuery.data.totalCrews,
+                })}
+              </span>
+              <span>{dayQuery.data.closeTime}</span>
+            </div>
+            <div className="mt-1.5 flex h-9 gap-0.5 overflow-hidden rounded-md" aria-hidden="true">
+              {dayQuery.data.segments.map((seg) => (
+                <span
+                  key={seg.startAt}
+                  className={SEGMENT_FILL[segmentState(seg)]}
+                  style={{
+                    flexGrow: Date.parse(seg.endAt) - Date.parse(seg.startAt),
+                    flexBasis: 0,
+                  }}
+                />
+              ))}
+            </div>
+            <ul className="mt-3 divide-y divide-zinc-200 text-sm">
+              {dayQuery.data.segments.map((seg) => {
+                const state = segmentState(seg);
+                const counts = {
+                  remaining: seg.remainingCrews,
+                  total: dayQuery.data.totalCrews,
+                };
                 return (
-                  <div
-                    key={`${seg.startAt}-${idx}`}
-                    className={cn(
-                      'flex flex-wrap items-center justify-between gap-2 rounded-xl border border-l-4 px-4 py-3 text-sm transition-colors',
-                      seg.isFullyBooked || seg.isClosed
-                        ? 'border-zinc-200 border-l-primary bg-red-50/40'
-                        : seg.busyCrews > 0
-                          ? 'border-zinc-200 border-l-amber-500 bg-amber-50/35'
-                          : 'border-zinc-200 border-l-emerald-500 bg-zinc-50/70',
-                    )}
+                  <li
+                    key={seg.startAt}
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5"
                   >
-                    <span className="font-mono text-sm font-bold text-zinc-900">
-                      {startLabel} – {endLabel}
+                    <span className="flex items-center gap-2.5 font-mono font-semibold">
+                      <span
+                        className={cn('h-3 w-3 rounded-sm', SEGMENT_FILL[state])}
+                        aria-hidden="true"
+                      />
+                      {formatVnTime(seg.startAt)} – {formatVnTime(seg.endAt)}
                     </span>
-                    <Badge variant={variant}>{text}</Badge>
-                  </div>
+                    <span className="text-zinc-700">
+                      {state === 'closed'
+                        ? t('calendar.timeline.closed')
+                        : state === 'full'
+                          ? t('calendar.timeline.fullyBooked')
+                          : state === 'partial'
+                            ? t('calendar.timeline.remainingCrews', counts)
+                            : t('calendar.timeline.allCrewsAvailable', counts)}
+                    </span>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
         )}
       </div>

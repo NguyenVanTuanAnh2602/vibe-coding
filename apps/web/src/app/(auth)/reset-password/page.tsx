@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, KeyRound } from 'lucide-react';
 import { resetPasswordSchema, type ResetPasswordInput } from '@media-booking/shared';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClasses } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/form-controls';
 import { translateValidationMessage, useI18n } from '@/i18n';
@@ -41,12 +41,9 @@ function ResetPasswordFormInner() {
   };
 
   return (
-    <Card className="w-full max-w-md overflow-hidden border-zinc-800 shadow-2xl shadow-black/40">
-      <div className="h-1.5 w-full bg-primary" aria-hidden="true" />
+    <Card className="w-full max-w-md border-0">
       <CardHeader>
-        <h1 className="text-xl font-extrabold tracking-tight text-zinc-950">
-          {t('auth.reset.title')}
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t('auth.reset.title')}</h1>
         <p className="mt-1 text-sm text-zinc-600">{t('auth.reset.subtitle')}</p>
       </CardHeader>
       <CardContent>
@@ -54,10 +51,7 @@ function ResetPasswordFormInner() {
           <div className="space-y-4 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
             <p className="text-sm text-zinc-800">{t('auth.reset.successMessage')}</p>
-            <Link
-              href="/login"
-              className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary text-sm font-semibold text-white transition-colors hover:bg-red-700"
-            >
+            <Link href="/login" className={buttonClasses({ className: 'w-full' })}>
               {t('auth.reset.loginNow')}
             </Link>
           </div>
@@ -69,7 +63,7 @@ function ResetPasswordFormInner() {
               </Label>
               <Input id="token" {...register('token')} />
               {errors.token ? (
-                <p className="mt-1 text-xs text-destructive">
+                <p className="mt-1.5 text-[13px] text-destructive">
                   {translateValidationMessage(t, errors.token.message)}
                 </p>
               ) : null}
@@ -87,17 +81,14 @@ function ResetPasswordFormInner() {
                 {...register('newPassword')}
               />
               {errors.newPassword ? (
-                <p className="mt-1 text-xs text-destructive">
+                <p className="mt-1.5 text-[13px] text-destructive">
                   {translateValidationMessage(t, errors.newPassword.message)}
                 </p>
               ) : null}
             </div>
 
             {errorMsg ? (
-              <div
-                role="alert"
-                className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700"
-              >
+              <div role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-800">
                 {errorMsg}
               </div>
             ) : null}
@@ -120,9 +111,9 @@ function ResetPasswordFallback() {
 
 export default function ResetPasswordPage() {
   return (
-    <main className="studio-hero-bg flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <main className="bg-hero flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="mb-4 flex w-full max-w-md justify-end">
-        <LanguageSwitcher tone="dark" />
+        <LanguageSwitcher />
       </div>
       <Suspense fallback={<ResetPasswordFallback />}>
         <ResetPasswordFormInner />

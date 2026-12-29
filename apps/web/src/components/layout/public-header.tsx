@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { CalendarDays, Camera, Menu, Phone, Search, ShieldCheck, X } from 'lucide-react';
+import { Menu, Phone, X } from 'lucide-react';
+import { buttonClasses } from '@/components/ui/button';
 import { useI18n, type MessageKey } from '@/i18n';
 import { webEnv } from '@/lib/env';
 import { cn } from '@/lib/format';
@@ -21,38 +22,33 @@ export function PublicHeader() {
   const { t } = useI18n();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isActive = (href: string) =>
+    href === '/' || href === '/booking' ? pathname === href : pathname.startsWith(href);
+  const telHref = `tel:${webEnv.NEXT_PUBLIC_STUDIO_HOTLINE.replace(/\s+/g, '')}`;
+
   return (
-    <header className="sticky top-0 z-40 border-t-2 border-t-primary border-b border-zinc-800/90 bg-zinc-950/95 text-zinc-100 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white text-zinc-950">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 font-bold tracking-tight text-white"
+          className="shrink-0 whitespace-nowrap font-display text-lg font-extrabold tracking-tight"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-md shadow-primary/30 transition-transform duration-200 group-hover:scale-105">
-            <Camera className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="text-sm leading-tight sm:text-base">
-            {webEnv.NEXT_PUBLIC_STUDIO_NAME}
-          </span>
+          {webEnv.NEXT_PUBLIC_STUDIO_NAME}
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label={t('header.navAria')}>
+        <nav className="hidden h-full items-center gap-6 lg:flex" aria-label={t('header.navAria')}>
           {NAV_ITEMS.map((item) => {
-            const active =
-              item.href === '/'
-                ? pathname === '/'
-                : item.href === '/booking'
-                  ? pathname === '/booking'
-                  : pathname.startsWith(item.href);
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
+                  'flex h-full items-center border-b-2 pt-0.5 text-sm font-medium transition-colors',
                   active
-                    ? 'bg-zinc-800/90 text-white after:absolute after:bottom-0 after:left-3 after:right-3 after:h-0.5 after:rounded-full after:bg-primary'
-                    : 'text-zinc-400 hover:bg-zinc-900 hover:text-white',
+                    ? 'border-primary text-zinc-950'
+                    : 'border-transparent text-zinc-600 hover:text-zinc-950',
                 )}
               >
                 {t(item.labelKey)}
@@ -61,98 +57,62 @@ export function PublicHeader() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <LanguageSwitcher tone="dark" />
+        <div className="flex items-center gap-2 sm:gap-4">
+          <LanguageSwitcher className="hidden lg:inline-flex" />
           <a
-            href={`tel:${webEnv.NEXT_PUBLIC_STUDIO_HOTLINE.replace(/\s+/g, '')}`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-zinc-900 px-3 text-xs font-semibold text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+            href={telHref}
+            className="hidden items-center gap-1.5 font-mono text-sm font-semibold hover:text-primary sm:inline-flex"
           >
-            <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span className="font-mono">{webEnv.NEXT_PUBLIC_STUDIO_HOTLINE}</span>
+            <Phone className="h-4 w-4" aria-hidden="true" />
+            {webEnv.NEXT_PUBLIC_STUDIO_HOTLINE}
           </a>
-          <Link
-            href="/booking"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-white shadow-md shadow-primary/25 transition-all hover:bg-red-700"
-          >
-            <CalendarDays className="h-4 w-4" aria-hidden="true" />
+          <Link href="/booking" className={buttonClasses({ className: 'h-10' })}>
             {t('header.bookNow')}
           </Link>
-          <Link
-            href="/admin"
-            title={t('header.adminPortal')}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 transition-colors hover:border-zinc-600 hover:bg-zinc-900 hover:text-white"
-            aria-label={t('header.adminPortalAria')}
+          <button
+            type="button"
+            className="-mr-2 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg lg:hidden"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? t('header.closeMenu') : t('header.openMenu')}
           >
-            <ShieldCheck className="h-4 w-4" />
-          </Link>
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
-
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-100 md:hidden"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? t('header.closeMenu') : t('header.openMenu')}
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-zinc-800 bg-zinc-950 px-4 pb-5 pt-3 md:hidden">
-          <nav className="flex flex-col gap-1" aria-label={t('header.mobileNavAria')}>
+        <div className="absolute inset-x-0 top-full border-b border-zinc-200 bg-white px-4 pb-6 shadow-xl shadow-zinc-950/10 sm:px-6 lg:hidden">
+          <nav className="divide-y divide-zinc-200" aria-label={t('header.mobileNavAria')}>
             {NAV_ITEMS.map((item) => {
-              const active =
-                item.href === '/'
-                  ? pathname === '/'
-                  : item.href === '/booking'
-                    ? pathname === '/booking'
-                    : pathname.startsWith(item.href);
+              const active = isActive(item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                    active
-                      ? 'border-l-2 border-primary bg-zinc-900 text-white'
-                      : 'text-zinc-300 hover:bg-zinc-900 hover:text-white',
+                    'flex h-14 items-center text-base font-medium',
+                    active ? 'text-primary' : 'text-zinc-950',
                   )}
                 >
                   {t(item.labelKey)}
                 </Link>
               );
             })}
-            <Link
-              href="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-zinc-900 hover:text-white"
-            >
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              {t('header.adminPortal')}
-            </Link>
           </nav>
-          <div className="mt-3 flex flex-col gap-2.5 border-t border-zinc-800 pt-3">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-xs font-medium text-zinc-400">{t('language.label')}</span>
-              <LanguageSwitcher tone="dark" />
-            </div>
+          <div className="flex items-center justify-between gap-4 border-t border-zinc-200 pt-5">
             <a
-              href={`tel:${webEnv.NEXT_PUBLIC_STUDIO_HOTLINE.replace(/\s+/g, '')}`}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 text-sm font-medium text-zinc-100"
+              href={telHref}
+              className="inline-flex h-11 items-center gap-2 text-base font-semibold"
             >
-              <Phone className="h-4 w-4 text-primary" />
-              {t('header.hotline', { hotline: webEnv.NEXT_PUBLIC_STUDIO_HOTLINE })}
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              {t('header.hotline', {
+                hotline: webEnv.NEXT_PUBLIC_STUDIO_HOTLINE,
+              })}
             </a>
-            <Link
-              href="/booking/lookup"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-white"
-            >
-              <Search className="h-4 w-4" />
-              {t('header.lookupBooking')}
-            </Link>
+            <LanguageSwitcher />
           </div>
         </div>
       ) : null}

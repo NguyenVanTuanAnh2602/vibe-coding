@@ -4,10 +4,12 @@ import { useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { DayAvailabilityStatus } from '@media-booking/shared';
 import { ErrorState } from '@/components/feedback/states';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/card';
 import { useI18n, type MessageKey } from '@/i18n';
 import { cn, getTodayVnDateString } from '@/lib/format';
 import { useCalendarAvailability } from '../api';
+import { STATUS_DOT, STATUS_LABEL_KEY } from '../status';
 import { solarToLunar } from '../utils/lunar-calendar';
 
 const WEEKDAY_HEADER_KEYS: readonly MessageKey[] = [
@@ -24,7 +26,10 @@ function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-function getMonthRange(year: number, month: number): { from: string; to: string; daysInMonth: number } {
+function getMonthRange(
+  year: number,
+  month: number,
+): { from: string; to: string; daysInMonth: number } {
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return {
     from: `${year}-${pad2(month)}-01`,
@@ -32,20 +37,6 @@ function getMonthRange(year: number, month: number): { from: string; to: string;
     daysInMonth,
   };
 }
-
-const STATUS_DOT: Record<DayAvailabilityStatus, string> = {
-  AVAILABLE: 'bg-emerald-500',
-  LIMITED: 'bg-amber-500',
-  FULL: 'bg-red-600',
-  CLOSED: 'bg-zinc-400',
-};
-
-const STATUS_LABEL_KEY: Record<DayAvailabilityStatus, MessageKey> = {
-  AVAILABLE: 'calendar.status.AVAILABLE',
-  LIMITED: 'calendar.status.LIMITED',
-  FULL: 'calendar.status.FULL',
-  CLOSED: 'calendar.status.CLOSED',
-};
 
 export function SolarLunarCalendar({
   year,
@@ -101,43 +92,36 @@ export function SolarLunarCalendar({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 bg-zinc-950 px-5 py-4 text-white">
-        <div>
-          <h3 className="text-base font-bold tracking-tight text-white sm:text-lg">
-            {t('calendar.monthYear', { month, year })}
-          </h3>
-          <p className="text-xs text-zinc-400">{t('calendar.subtitle')}</p>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={goToday}
-            className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-zinc-700 bg-zinc-900 px-3 text-xs font-semibold text-zinc-100 transition-colors hover:border-primary hover:bg-primary hover:text-white"
-          >
+    <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
+        <h2 className="whitespace-nowrap text-lg font-bold tracking-tight sm:text-2xl">
+          {t('calendar.monthYear', { month, year })}
+        </h2>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" className="h-10" onClick={goToday}>
             {t('calendar.today')}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={goPrevMonth}
             aria-label={t('calendar.prevMonth')}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
           >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
+            <ChevronLeft className="h-5 w-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={goNextMonth}
             aria-label={t('calendar.nextMonth')}
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
           >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+            <ChevronRight className="h-5 w-5" />
+          </Button>
         </div>
       </div>
+      <p className="px-4 text-sm text-zinc-600 sm:px-5">{t('calendar.subtitle')}</p>
 
-      <div className="p-4 sm:p-5">
+      <div className="p-3 sm:p-5">
         {calendarQuery.isError ? (
           <ErrorState
             title={t('calendar.loadMonthError')}
@@ -146,23 +130,23 @@ export function SolarLunarCalendar({
           />
         ) : (
           <>
-            <div className="grid grid-cols-7 gap-1 pb-2.5 text-center text-xs font-bold uppercase tracking-wider text-zinc-500">
+            <div className="grid grid-cols-7 gap-1 pb-2 text-[13px] font-medium text-zinc-600 sm:gap-1.5">
               {WEEKDAY_HEADER_KEYS.map((wdKey, idx) => (
-                <div key={wdKey} className={idx >= 5 ? 'text-primary' : undefined}>
+                <div key={wdKey} className={cn('px-1.5 sm:px-2', idx === 6 && 'text-primary')}>
                   {t(wdKey)}
                 </div>
               ))}
             </div>
 
             {calendarQuery.isLoading ? (
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                 {Array.from({ length: 35 }).map((_, i) => (
-                  <Skeleton key={i} className="h-14 w-full rounded-xl" />
+                  <Skeleton key={i} className="h-16 w-full sm:h-[74px]" />
                 ))}
               </div>
             ) : (
               <div
-                className="grid grid-cols-7 gap-1.5"
+                className="grid grid-cols-7 gap-1 sm:gap-1.5"
                 role="grid"
                 aria-label={t('calendar.gridAriaLabel')}
               >
@@ -178,6 +162,7 @@ export function SolarLunarCalendar({
                   const isPast = disablePast && isoDate < todayStr;
                   const isToday = isoDate === todayStr;
                   const isSelected = isoDate === selectedDate;
+                  const isSunday = (leadingBlanks + idx) % 7 === 6;
                   const isSpecialLunar = lunar.isFirstDay || lunar.isFullMoon;
 
                   return (
@@ -195,37 +180,46 @@ export function SolarLunarCalendar({
                         status: t(STATUS_LABEL_KEY[status]),
                       })}
                       className={cn(
-                        'relative flex min-h-[58px] cursor-pointer flex-col items-center justify-between rounded-xl border p-1.5 text-center transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:min-h-[66px]',
+                        'flex h-16 cursor-pointer flex-col justify-between rounded-lg border p-1.5 text-left transition-colors duration-150 sm:h-[74px] sm:p-2',
                         isSelected
-                          ? 'border-primary bg-primary text-white shadow-md shadow-primary/30'
-                          : 'border-zinc-200/90 bg-zinc-50/50 text-zinc-900 hover:border-primary/50 hover:bg-red-50/40',
-                        isToday && !isSelected && 'border-primary/80 bg-white ring-1 ring-primary/30',
+                          ? 'border-zinc-950 bg-zinc-950 text-white'
+                          : 'border-zinc-200 bg-white text-zinc-950 hover:border-zinc-950',
+                        isToday && !isSelected && 'border-zinc-950',
                         isPast &&
-                          'cursor-not-allowed bg-zinc-100/60 opacity-40 hover:border-zinc-200 hover:bg-zinc-100/60',
+                          'cursor-not-allowed border-transparent bg-transparent opacity-45 hover:border-transparent',
+                        !isSelected && !isPast && status === 'CLOSED' && 'bg-zinc-100',
                       )}
                     >
-                      <span className="text-sm font-bold leading-none">{dayNum}</span>
-
                       <span
                         className={cn(
-                          'text-[10px] leading-none font-semibold',
-                          isSelected
-                            ? 'text-red-100'
-                            : isSpecialLunar
-                              ? 'text-primary'
-                              : 'text-zinc-500',
+                          'font-mono text-lg font-bold leading-none sm:text-xl',
+                          isSunday && !isSelected && 'text-primary',
                         )}
                       >
-                        {lunar.shortLabel}
+                        {dayNum}
                       </span>
 
-                      <span
-                        className={cn(
-                          'h-1.5 w-1.5 rounded-full',
-                          isSelected ? 'bg-white' : STATUS_DOT[status],
-                        )}
-                        aria-hidden="true"
-                      />
+                      <span className="flex items-center justify-between gap-1">
+                        <span
+                          className={cn(
+                            'h-2 w-2 shrink-0 rounded-full',
+                            isPast ? 'bg-transparent' : STATUS_DOT[status],
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={cn(
+                            'text-xs leading-none',
+                            isSelected
+                              ? 'text-zinc-300'
+                              : isSpecialLunar
+                                ? 'font-semibold text-primary'
+                                : 'text-zinc-600',
+                          )}
+                        >
+                          {lunar.shortLabel}
+                        </span>
+                      </span>
                     </button>
                   );
                 })}
@@ -233,21 +227,14 @@ export function SolarLunarCalendar({
             )}
 
             {/* Legend */}
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-zinc-200 pt-3.5 text-xs text-zinc-600">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />{' '}
-                {t('calendar.status.AVAILABLE')}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-amber-500" /> {t('calendar.status.LIMITED')}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-red-600" /> {t('calendar.status.FULL')}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-zinc-400" /> {t('calendar.status.CLOSED')}
-              </span>
-            </div>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-zinc-600">
+              {(['AVAILABLE', 'LIMITED', 'FULL', 'CLOSED'] as const).map((st) => (
+                <li key={st} className="inline-flex items-center gap-1.5">
+                  <span className={cn('h-2 w-2 rounded-full', STATUS_DOT[st])} aria-hidden="true" />
+                  {t(STATUS_LABEL_KEY[st])}
+                </li>
+              ))}
+            </ul>
           </>
         )}
       </div>

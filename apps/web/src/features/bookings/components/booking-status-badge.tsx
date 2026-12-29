@@ -6,7 +6,10 @@ import { useI18n, type MessageKey } from '@/i18n';
 
 export const BOOKING_STATUS_CONFIG: Record<
   BookingStatus,
-  { labelKey: MessageKey; variant: 'warning' | 'success' | 'info' | 'danger' | 'muted' }
+  {
+    labelKey: MessageKey;
+    variant: 'warning' | 'success' | 'info' | 'danger' | 'muted';
+  }
 > = {
   PENDING: { labelKey: 'bookingStatus.PENDING', variant: 'warning' },
   CONFIRMED: { labelKey: 'bookingStatus.CONFIRMED', variant: 'success' },

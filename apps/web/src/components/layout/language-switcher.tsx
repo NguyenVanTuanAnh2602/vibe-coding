@@ -1,6 +1,5 @@
 'use client';
 
-import { Globe } from 'lucide-react';
 import { SUPPORTED_LOCALES, useI18n } from '@/i18n';
 import { cn } from '@/lib/format';
 
@@ -16,20 +15,10 @@ export function LanguageSwitcher({
 
   return (
     <div
-      className={cn(
-        'inline-flex items-center rounded-lg border p-0.5 text-xs',
-        isDark
-          ? 'border-zinc-700/80 bg-zinc-900/90 text-zinc-300'
-          : 'border-zinc-300 bg-white text-zinc-700',
-        className,
-      )}
+      className={cn('inline-flex items-center text-sm', className)}
       role="group"
       aria-label={t('language.switchAria')}
     >
-      <Globe
-        className={cn('mx-1.5 h-3.5 w-3.5', isDark ? 'text-zinc-400' : 'text-zinc-500')}
-        aria-hidden="true"
-      />
       {SUPPORTED_LOCALES.map((loc) => {
         const active = locale === loc;
         return (
@@ -38,13 +27,16 @@ export function LanguageSwitcher({
             type="button"
             onClick={() => setLocale(loc)}
             aria-pressed={active}
+            aria-label={t(`language.${loc}Full`)}
             className={cn(
-              'cursor-pointer rounded-md px-2 py-1 font-semibold transition-colors',
-              active
-                ? 'bg-primary text-white shadow-sm'
-                : isDark
-                  ? 'text-zinc-400 hover:bg-zinc-800 hover:text-white'
-                  : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950',
+              'h-9 min-w-9 cursor-pointer rounded-md px-1.5 font-semibold underline-offset-4 transition-colors',
+              isDark
+                ? active
+                  ? 'text-white underline'
+                  : 'text-zinc-400 hover:text-white'
+                : active
+                  ? 'text-zinc-950 underline'
+                  : 'text-zinc-500 hover:text-zinc-950',
             )}
           >
             {t(`language.${loc}`)}

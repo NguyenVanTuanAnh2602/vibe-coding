@@ -3,15 +3,12 @@
 import { useState } from 'react';
 import { UserPlus } from 'lucide-react';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/feedback/states';
+import { AdminPageHeader } from '@/components/layout/admin-page-header';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, CardContent } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/form-controls';
 import { Modal } from '@/components/ui/modal';
-import {
-  useAdminUsers,
-  useCreateAdminUser,
-  useUpdateAdminUserStatus,
-} from '@/features/admin/api';
+import { useAdminUsers, useCreateAdminUser, useUpdateAdminUserStatus } from '@/features/admin/api';
 import { useAuth } from '@/features/auth/auth-context';
 import { useI18n } from '@/i18n';
 import { ApiClientError } from '@/lib/api-client';
@@ -53,48 +50,52 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
-        <div>
-          <span className="inline-block h-1 w-10 rounded-full bg-primary" aria-hidden="true" />
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-zinc-950">
-            {t('admin.users.title')}
-          </h1>
-          <p className="mt-1 text-sm text-zinc-600">{t('admin.users.subtitle')}</p>
-        </div>
-        <Button onClick={() => setOpenAdd(true)}>
-          <UserPlus className="h-4 w-4" />
-          {t('admin.users.addUser')}
-        </Button>
-      </div>
+      <AdminPageHeader
+        title={t('admin.users.title')}
+        subtitle={t('admin.users.subtitle')}
+        action={
+          <Button onClick={() => setOpenAdd(true)}>
+            <UserPlus className="h-4 w-4" />
+            {t('admin.users.addUser')}
+          </Button>
+        }
+      />
 
       {usersQuery.isLoading ? (
         <TableSkeleton rows={4} />
       ) : usersQuery.isError ? (
-        <ErrorState
-          message={usersQuery.error.message}
-          onRetry={() => void usersQuery.refetch()}
-        />
+        <ErrorState message={usersQuery.error.message} onRetry={() => void usersQuery.refetch()} />
       ) : !usersQuery.data || usersQuery.data.items.length === 0 ? (
         <EmptyState title={t('admin.users.emptyTitle')} />
       ) : (
         <Card className="overflow-hidden">
           <CardContent className="p-0 sm:p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-zinc-200 bg-zinc-100/90 text-xs font-bold uppercase tracking-wider text-zinc-600">
+              <table className="w-full min-w-[820px] text-left text-sm">
+                <thead className="border-b border-zinc-200 text-[13px] text-zinc-600">
                   <tr>
-                    <th className="px-4 py-3.5">{t('admin.users.columns.nameEmail')}</th>
-                    <th className="px-4 py-3.5">{t('admin.users.columns.phone')}</th>
-                    <th className="px-4 py-3.5">{t('admin.users.columns.lastLogin')}</th>
-                    <th className="px-4 py-3.5">{t('admin.users.columns.status')}</th>
-                    <th className="px-4 py-3.5 text-right">{t('admin.users.columns.actions')}</th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">
+                      {t('admin.users.columns.nameEmail')}
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">
+                      {t('admin.users.columns.phone')}
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">
+                      {t('admin.users.columns.lastLogin')}
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium">
+                      {t('admin.users.columns.status')}
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-medium text-right">
+                      {t('admin.users.columns.actions')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200">
                   {usersQuery.data.items.map((u) => {
                     const isSelf = u.id === currentUser?.id;
                     return (
-                      <tr key={u.id} className="transition-colors hover:bg-red-50/30">
+                      <tr key={u.id} className="transition-colors hover:bg-zinc-50">
                         <td className="px-4 py-3">
                           <p className="font-medium">
                             {u.fullName}{' '}

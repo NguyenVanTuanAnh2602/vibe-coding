@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Camera, LogIn } from 'lucide-react';
+import { ArrowLeft, LogIn } from 'lucide-react';
 import { loginSchema, type LoginInput } from '@media-booking/shared';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
 import { Button } from '@/components/ui/button';
@@ -48,24 +48,18 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="studio-hero-bg flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <main className="bg-hero flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="mb-4 flex w-full max-w-md justify-end">
-        <LanguageSwitcher tone="dark" />
+        <LanguageSwitcher />
       </div>
 
-      <div className="mb-6 flex items-center gap-3 font-bold text-white">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white shadow-lg shadow-primary/30">
-          <Camera className="h-5 w-5" />
-        </span>
-        <span className="text-lg tracking-tight">{webEnv.NEXT_PUBLIC_STUDIO_NAME}</span>
+      <div className="mb-6 w-full max-w-md font-display text-2xl font-extrabold text-hero-foreground">
+        <span className="tracking-tight">{webEnv.NEXT_PUBLIC_STUDIO_NAME}</span>
       </div>
 
-      <Card className="w-full max-w-md overflow-hidden border-zinc-800 shadow-2xl shadow-black/40">
-        <div className="h-1.5 w-full bg-primary" aria-hidden="true" />
+      <Card className="w-full max-w-md border-0">
         <CardHeader>
-          <h1 className="text-xl font-extrabold tracking-tight text-zinc-950">
-            {t('auth.login.title')}
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t('auth.login.title')}</h1>
           <p className="mt-1 text-sm text-zinc-600">{t('auth.login.subtitle')}</p>
         </CardHeader>
         <CardContent>
@@ -82,7 +76,7 @@ export default function LoginPage() {
                 {...register('email')}
               />
               {errors.email ? (
-                <p className="mt-1 text-xs text-destructive">
+                <p className="mt-1.5 text-[13px] text-destructive">
                   {translateValidationMessage(t, errors.email.message)}
                 </p>
               ) : null}
@@ -95,7 +89,7 @@ export default function LoginPage() {
                 </Label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-semibold text-primary hover:underline"
+                  className="mb-1.5 text-sm font-medium text-zinc-700 underline underline-offset-4 hover:text-zinc-950"
                 >
                   {t('auth.login.forgotPassword')}
                 </Link>
@@ -108,17 +102,14 @@ export default function LoginPage() {
                 {...register('password')}
               />
               {errors.password ? (
-                <p className="mt-1 text-xs text-destructive">
+                <p className="mt-1.5 text-[13px] text-destructive">
                   {translateValidationMessage(t, errors.password.message)}
                 </p>
               ) : null}
             </div>
 
             {errorMsg ? (
-              <div
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700"
-              >
+              <div role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-800">
                 {errorMsg}
               </div>
             ) : null}
@@ -132,7 +123,7 @@ export default function LoginPage() {
           <div className="mt-6 border-t border-zinc-200 pt-4 text-center">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition-colors hover:text-primary"
+              className="inline-flex items-center gap-1.5 min-h-9 text-sm font-medium text-zinc-600 hover:text-zinc-950"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               {t('auth.login.backToCustomer')}

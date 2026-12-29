@@ -65,6 +65,12 @@
     "CANCELLED": "Đã hủy",
     "REJECTED": "Từ chối"
   },
+  "paymentStatus": {
+    "UNPAID": "Chưa thanh toán",
+    "DEPOSIT_PAID": "Đã cọc",
+    "PAID": "Đã trả đủ",
+    "REFUNDED": "Đã hoàn tiền"
+  },
   "validation": {
     "invalidUuid": "Giá trị phải là UUID hợp lệ",
     "invalidPhone": "Số điện thoại Việt Nam không hợp lệ (VD: 0912345678 hoặc +84912345678)",
@@ -161,7 +167,6 @@
       "studioClosedDesc": "Vui lòng chọn một ngày khác trên lịch.",
       "noSlotsTitle": "Không có khung giờ mở",
       "noSlotsDesc": "Vui lòng chọn ngày khác.",
-      "intro": "Trạng thái lịch ekip trong ngày:",
       "closed": "Tạm khóa",
       "fullyBooked": "Đã kín lịch (0 ekip trống)",
       "remainingCrews": "Còn {{remaining}}/{{total}} ekip trống",
@@ -199,9 +204,6 @@
     "copyright": "© {{year}} {{studioName}}. Hệ thống đặt lịch dịch vụ truyền thông trực tuyến."
   },
   "home": {
-    "heroTitle": "Đặt lịch Quay Phim, Chụp Ảnh & Truyền Thông Sự Kiện Trọn Gói",
-    "heroDescription": "Chủ động chọn ngày đẹp theo cả Dương lịch và Âm lịch, xem khung giờ trống thực tế của các ekip và gửi yêu cầu đặt lịch chỉ trong 1 phút. Đội ngũ CSKH gọi điện xác minh tận tâm trước khi chốt lịch.",
-    "ctaBookNow": "Xem lịch & Đặt lịch ngay",
     "ctaViewServices": "Xem các gói dịch vụ",
     "ctaLookup": "Tra cứu đơn",
     "highlights": {
@@ -227,7 +229,7 @@
     "viewAllServices": "Xem tất cả dịch vụ",
     "emptyFeaturedPrefix": "Khám phá danh sách dịch vụ chi tiết tại trang",
     "emptyFeaturedLink": "Dịch vụ",
-    "workflowTitle": "Quy trình đặt lịch minh bạch trong 3 bước",
+    "workflowTitle": "Đặt lịch trong 3 bước",
     "step1Title": "1. Xem lịch Dương & Âm",
     "step1Desc": "Chọn ngày tổ chức sự kiện và khung giờ mong muốn trực tiếp trên lịch có hiển thị ngày Âm lịch và trạng thái trống của từng ekip.",
     "step2Title": "2. Tự động cộng ±1 giờ di chuyển",
@@ -238,24 +240,33 @@
     "step2DescAfter": "để đảm bảo di chuyển, lắp đặt thiết bị đúng giờ.",
     "step3Title": "3. CSKH gọi điện xác minh",
     "step3Desc": "Điền họ tên, SĐT, địa chỉ & mô tả yêu cầu. Nhận mã đơn ngay lập tức để tra cứu; nhân viên CSKH ({{hotline}}) sẽ gọi lại xác nhận chi tiết.",
-    "commitment": "Cam kết không trùng lịch • Ekip chuyên nghiệp • Hỗ trợ tư vấn miễn phí",
+    "commitment": "Không trùng lịch, tư vấn miễn phí.",
     "trailer": {
-      "eyebrow": "Kênh YouTube Chính Thức",
-      "title": "Hồng Ân Media",
-      "subtitle": "Tham khảo chất lượng hình ảnh, góc máy, âm thanh và phong cách dàn dựng thực tế từ các sự kiện đám hỷ, đám hiếu, lễ hội trên kênh Hồng Ân Media.",
-      "visitChannel": "Xem toàn bộ kênh YouTube",
+      "title": "Những sự kiện chúng tôi đã quay",
+      "visitChannel": "Mở kênh YouTube",
       "playAria": "Phát video {{title}}",
-      "clickToPlay": "Nhấn để xem trực tiếp",
-      "nowPlaying": "Đang chọn xem",
-      "playlistTitle": "Video mới nhất từ kênh",
+      "playlistTitle": "Video khác",
       "watchOnYoutube": "Mở trên YouTube",
       "bookLikeThis": "Đặt lịch quay tương tự"
-    }
+    },
+    "hero": {
+      "title": "Giữ trọn ngày quan trọng",
+      "description": "{{studioName}} quay phim, chụp ảnh, flycam và livestream cho đám hỷ, đám hiếu, lễ hội và sự kiện.",
+      "pickDay": "Chọn ngày trong tuần tới",
+      "fullCalendar": "Xem cả tháng",
+      "bookDay": "Đặt lịch ngày {{date}}",
+      "monthYear": "Tháng {{month}} năm {{year}}",
+      "lunarMonth": "Tháng {{month}} âm lịch",
+      "lunarLeapMonth": "Tháng {{month}} nhuận âm lịch",
+      "lunarYear": "Năm {{year}}",
+      "lunarDay": "Ngày {{day}}"
+    },
+    "highlightsTitle": "Chúng tôi nhận những dịp nào"
   },
   "services": {
     "metaTitle": "Danh sách Dịch vụ",
     "metaDescription": "Khám phá các gói quay phim, chụp ảnh, flycam và livestream cho đám hỷ, đám hiếu, lễ hội và sự kiện.",
-    "pageTitle": "Danh mục Dịch vụ Truyền thông",
+    "pageTitle": "Các gói dịch vụ",
     "pageSubtitle": "Chọn gói dịch vụ phù hợp với sự kiện của bạn để xem chi tiết hạng mục bàn giao và đặt lịch trực tuyến.",
     "searchPlaceholder": "Tìm gói quay phim, chụp ảnh, flycam, livestream...",
     "searchAria": "Tìm kiếm gói dịch vụ",
@@ -267,8 +278,8 @@
     "emptyDescription": "Thử thay đổi bộ lọc danh mục hoặc từ khóa tìm kiếm của bạn.",
     "clearFilters": "Xóa bộ lọc",
     "card": {
-      "suggestedDuration": "Gợi ý: {{duration}}",
-      "bufferPrep": "• Chuẩn bị ±{{minutes}}p",
+      "suggestedDuration": "Khoảng {{duration}}",
+      "bufferPrep": "chuẩn bị trước {{minutes}} phút",
       "referencePrice": "Giá tham khảo",
       "details": "Chi tiết",
       "book": "Đặt lịch"
@@ -288,7 +299,7 @@
   "booking": {
     "metaTitle": "Xem lịch & Đặt lịch trực tuyến",
     "metaDescription": "Xem lịch Dương & Âm, kiểm tra khung giờ trống của các ekip (tự động tính ±1 giờ di chuyển) và đặt lịch dịch vụ truyền thông trực tuyến.",
-    "pageTitle": "Xem Lịch & Đặt Lịch Dịch Vụ",
+    "pageTitle": "Xem lịch & đặt lịch dịch vụ",
     "pageSubtitle": "Chọn ngày trên lịch Dương/Âm, kiểm tra khung giờ trống và điền đầy đủ thông tin để CSKH gọi điện xác minh nhanh chóng.",
     "formTitle": "Thông tin đặt lịch",
     "selectedDateLabel": "Ngày đã chọn:",
@@ -296,7 +307,7 @@
     "eventTypeLabel": "Loại sự kiện",
     "startTimeLabel": "Giờ bắt đầu sự kiện",
     "endTimeLabel": "Giờ kết thúc sự kiện",
-    "actualWorkSchedule": "Lịch làm việc thực tế:",
+    "actualWorkSchedule": "sự kiện kéo dài",
     "blockedCrewSchedule": "Hệ thống giữ lịch ekip (±{{bufferMinutes}}p di chuyển & sắp xếp thiết bị):",
     "prevDay": " (hôm trước)",
     "nextDay": " (hôm sau)",
@@ -308,7 +319,7 @@
     "contactNamePlaceholder": "VD: Nguyễn Văn An",
     "contactPhoneLabel": "Số điện thoại",
     "contactPhonePlaceholder": "0912345678",
-    "contactEmailLabel": "Email (tùy chọn)",
+    "contactEmailLabel": "Email",
     "contactEmailPlaceholder": "email@example.com",
     "addressLabel": "Địa chỉ tổ chức sự kiện",
     "addressPlaceholder": "Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố",
@@ -332,6 +343,11 @@
       "addressLabel": "Địa chỉ tổ chức",
       "lookupButton": "Tra cứu trạng thái đơn",
       "bookAnother": "Đặt thêm lịch khác"
+    },
+    "bufferBar": {
+      "travel": "Di chuyển, lắp máy",
+      "event": "Sự kiện",
+      "pack": "Thu dọn"
     }
   },
   "lookup": {
@@ -361,7 +377,7 @@
       "title": "Đăng nhập Quản trị / CSKH",
       "subtitle": "Dành cho nhân sự quản lý lịch, xác minh đơn khách hàng và điều phối ekip.",
       "emailLabel": "Email",
-      "emailPlaceholder": "admin@mediabooking.local",
+      "emailPlaceholder": "email@example.com",
       "passwordLabel": "Mật khẩu",
       "forgotPassword": "Quên mật khẩu?",
       "passwordPlaceholder": "••••••••",
@@ -374,7 +390,7 @@
       "title": "Quên mật khẩu",
       "subtitle": "Nhập email tài khoản quản trị để nhận liên kết đặt lại mật khẩu.",
       "emailLabel": "Email tài khoản",
-      "emailPlaceholder": "admin@mediabooking.local",
+      "emailPlaceholder": "email@example.com",
       "failedFallback": "Không thể gửi yêu cầu lúc này.",
       "submitting": "Đang gửi...",
       "submitButton": "Gửi liên kết đặt lại mật khẩu",
@@ -423,7 +439,7 @@
       "viewAllBookings": "Xem toàn bộ đơn",
       "emptyPendingTitle": "Không có đơn nào đang chờ xác minh",
       "emptyPendingDesc": "Tất cả yêu cầu đặt lịch mới đã được xử lý.",
-      "eventMeta": "{{serviceName}} • Sự kiện: {{start}} → {{end}} • {{price}}",
+      "eventMeta": "{{serviceName}} • Sự kiện: {{range}} • {{price}}",
       "addressPrefix": "Địa chỉ: {{address}}",
       "handleAction": "Xử lý"
     },
@@ -442,13 +458,25 @@
         "status": "Trạng thái",
         "actions": "Thao tác"
       },
-      "eventTimeRow": "Sự kiện: {{start}} → {{end}}",
-      "blockedTimeRow": "Giữ lịch (±{{bufferMinutes}}p): {{start}} → {{end}}",
+      "eventTimeRow": "Sự kiện: {{range}}",
+      "blockedTimeRow": "Giữ lịch (±{{bufferMinutes}}p): {{range}}",
       "unassigned": "Chưa phân công",
       "detailApprove": "Chi tiết / Duyệt",
       "totalBookings": "Tổng {{total}} đơn",
       "statusUpdateError": "Cập nhật trạng thái thất bại",
       "saveNotesError": "Không thể lưu ghi chú",
+      "payment": {
+        "heading": "Ghi nhận thanh toán",
+        "depositLabel": "Tiền cọc",
+        "receivedLabel": "Đã nhận",
+        "remainingLabel": "Còn lại",
+        "noDeposit": "Không yêu cầu cọc",
+        "markDeposit": "Đánh dấu đã cọc",
+        "markPaid": "Đánh dấu đã trả đủ",
+        "revertToDeposit": "Sửa lại: mới cọc",
+        "revertToUnpaid": "Sửa lại: chưa thanh toán",
+        "saveError": "Không thể lưu trạng thái thanh toán"
+      },
       "modal": {
         "title": "Đơn {{code}}",
         "description": "{{name}} — {{phone}} ({{eventType}})",
@@ -471,6 +499,23 @@
         "confirmTransition": "Xác nhận chuyển trạng thái",
         "saveAssignmentOnly": "Chỉ lưu phân công & ghi chú",
         "saveInternalNote": "Lưu ghi chú nội bộ"
+      },
+      "reschedule": {
+        "open": "Dời lịch",
+        "heading": "Dời sang ngày giờ khác",
+        "dateLabel": "Ngày mới",
+        "startLabel": "Giờ bắt đầu",
+        "endLabel": "Giờ kết thúc",
+        "crewLabel": "Ekip phụ trách ở giờ mới",
+        "blockedHint": "Ekip sẽ được giữ lịch từ {{start}} đến {{end}}. Hệ thống sẽ từ chối nếu trùng lịch khác.",
+        "notifyHint": "Khách không được báo tự động, hãy gọi cho khách sau khi dời.",
+        "confirm": "Xác nhận dời lịch",
+        "success": "Đã dời lịch sang {{start}}.",
+        "error": "Không thể dời lịch",
+        "missingTimeError": "Vui lòng chọn đủ ngày, giờ bắt đầu và giờ kết thúc.",
+        "endBeforeStartError": "Giờ kết thúc phải sau giờ bắt đầu.",
+        "pastError": "Không thể dời về thời điểm đã qua.",
+        "unchangedError": "Ngày giờ mới đang giống lịch hiện tại."
       }
     },
     "calendar": {
@@ -524,7 +569,6 @@
       "subtitle": "Quản lý báo giá, thời gian di chuyển/chuẩn bị (±60 phút mặc định) và trạng thái hiển thị.",
       "addService": "Thêm gói dịch vụ",
       "emptyTitle": "Chưa có gói dịch vụ nào",
-      "categoryRequiredError": "Vui lòng chọn danh mục",
       "createError": "Không thể tạo gói dịch vụ",
       "columns": {
         "name": "Tên gói dịch vụ",
@@ -542,14 +586,41 @@
       "deleteAria": "Xóa dịch vụ",
       "modalTitle": "Thêm gói dịch vụ mới",
       "categoryLabel": "Danh mục",
-      "mainEventTypeLabel": "Loại sự kiện chính",
       "nameLabel": "Tên gói dịch vụ",
       "namePlaceholder": "VD: Quay phim Flycam Lễ Hội 4K",
       "priceLabel": "Giá tham khảo (VNĐ)",
-      "bufferLabel": "Buffer trước & sau (phút)",
       "shortDescLabel": "Mô tả ngắn",
       "fullDescLabel": "Mô tả chi tiết",
-      "createButton": "Tạo gói dịch vụ"
+      "createButton": "Tạo gói dịch vụ",
+      "updateError": "Không thể lưu thay đổi",
+      "editAction": "Sửa",
+      "editModalTitle": "Sửa gói dịch vụ",
+      "editHint": "Giá mới chỉ áp dụng cho đơn đặt sau này, đơn cũ giữ nguyên báo giá.",
+      "saveButton": "Lưu thay đổi",
+      "eventTypesLabel": "Loại sự kiện phù hợp",
+      "depositLabel": "Đặt cọc (%)",
+      "durationLabel": "Thời lượng gợi ý (phút)",
+      "bufferBeforeLabel": "Thời gian chuẩn bị trước (phút)",
+      "bufferAfterLabel": "Thời gian thu dọn sau (phút)",
+      "deliverablesLabel": "Khách nhận được gì (mỗi dòng một mục)",
+      "imageLabel": "Đường dẫn ảnh",
+      "imageHint": "Dán đường dẫn trực tiếp tới tệp ảnh. Để trống nếu không dùng ảnh.",
+      "imagePreviewAlt": "Xem trước ảnh dịch vụ",
+      "imageLoadError": "Không tải được ảnh từ đường dẫn này",
+      "fieldErrors": {
+        "categoryId": "Vui lòng chọn danh mục.",
+        "name": "Tên dịch vụ cần từ 2 đến 200 ký tự.",
+        "eventTypes": "Chọn ít nhất một loại sự kiện.",
+        "basePriceVnd": "Giá phải là số nguyên, không âm.",
+        "depositPercent": "Đặt cọc phải từ 0 đến 100%.",
+        "defaultDurationMinutes": "Thời lượng phải từ 60 đến 960 phút.",
+        "bufferBeforeMinutes": "Thời gian chuẩn bị phải từ 0 đến 360 phút.",
+        "bufferAfterMinutes": "Thời gian thu dọn phải từ 0 đến 360 phút.",
+        "shortDescription": "Mô tả ngắn cần từ 5 đến 300 ký tự.",
+        "description": "Mô tả chi tiết cần từ 10 đến 5000 ký tự.",
+        "deliverables": "Mỗi mục khách nhận được tối đa 200 ký tự.",
+        "thumbnailUrl": "Đường dẫn ảnh phải bắt đầu bằng http:// hoặc https:// và tối đa 500 ký tự."
+      }
     },
     "users": {
       "title": "Tài khoản Quản trị & CSKH",
@@ -574,7 +645,7 @@
       "fullNameLabel": "Họ và tên",
       "fullNamePlaceholder": "VD: Nguyễn Thị CSKH",
       "emailLabel": "Email đăng nhập",
-      "emailPlaceholder": "cskh@mediabooking.local",
+      "emailPlaceholder": "email@example.com",
       "phoneLabel": "Số điện thoại",
       "phonePlaceholder": "0912345678",
       "passwordLabel": "Mật khẩu khởi tạo (bỏ trống để gửi email mời)",

@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { INestApplication } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { randomUUID } from 'crypto';
 import type { AddressInfo } from 'net';
 import { PrismaClient } from '@prisma/client';
 import Redis from 'ioredis';
@@ -133,8 +134,8 @@ describe('Media Booking API — Full Integration Suite', () => {
       {
         method: 'POST',
         body: JSON.stringify({
-          email: process.env.SEED_ADMIN_EMAIL ?? 'admin@mediabooking.local',
-          password: process.env.SEED_ADMIN_PASSWORD ?? 'Admin@123456!',
+          email: process.env.SEED_ADMIN_EMAIL,
+          password: process.env.SEED_ADMIN_PASSWORD,
         }),
       },
     );
@@ -171,8 +172,8 @@ describe('Media Booking API — Full Integration Suite', () => {
     const freshLogin = await apiFetch<{ accessToken: string }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({
-        email: process.env.SEED_ADMIN_EMAIL ?? 'admin@mediabooking.local',
-        password: process.env.SEED_ADMIN_PASSWORD ?? 'Admin@123456!',
+        email: process.env.SEED_ADMIN_EMAIL,
+        password: process.env.SEED_ADMIN_PASSWORD,
       }),
     });
     expect(freshLogin.status).toBe(200);
@@ -450,5 +451,294 @@ describe('Media Booking API — Full Integration Suite', () => {
     );
     expect(confirm2.status).toBe(200);
     expect(confirm2.body.data?.assignedCrew?.id).toBe(crew2Id);
+  });
+
+  it('records deposit and full payment by hand, persists it, and guards against stale screens', async () => {
+    type PaymentView = { status: string; paymentStatus: string; depositAmountVnd: number };
+    const auth = { authorization: `Bearer ${adminAccessToken}` };
+    const patchPayment = (id: string, expectedPaymentStatus: string, paymentStatus: string) =>
+      apiFetch<PaymentView>(`/admin/bookings/${id}/payment`, {
+        method: 'PATCH',
+        headers: auth,
+        body: JSON.stringify({ paymentStatus, expectedPaymentStatus }),
+      });
+    const reload = async (id: string) =>
+      (await apiFetch<PaymentView>(`/admin/bookings/${id}`, { headers: auth })).body.data!;
+
+    const unauthenticated = await apiFetch(`/admin/bookings/${booking1Id}/payment`, {
+      method: 'PATCH',
+      body: JSON.stringify({ paymentStatus: 'PAID', expectedPaymentStatus: 'UNPAID' }),
+    });
+    expect(unauthenticated.status).toBe(401);
+
+    await prisma.booking.update({
+      where: { id: booking1Id },
+      data: { depositAmountVnd: BigInt(1_950_000) },
+    });
+    const before = await reload(booking1Id);
+    expect(before.paymentStatus).toBe('UNPAID');
+
+    const deposit = await patchPayment(booking1Id, 'UNPAID', 'DEPOSIT_PAID');
+    expect(deposit.status).toBe(200);
+    expect(deposit.body.data?.paymentStatus).toBe('DEPOSIT_PAID');
+    expect(await reload(booking1Id)).toMatchObject({
+      paymentStatus: 'DEPOSIT_PAID',
+      status: before.status,
+    });
+
+    const paid = await patchPayment(booking1Id, 'DEPOSIT_PAID', 'PAID');
+    expect(paid.status).toBe(200);
+    expect((await reload(booking1Id)).paymentStatus).toBe('PAID');
+
+    // A screen still showing UNPAID must not downgrade PAID to DEPOSIT_PAID
+    const stale = await patchPayment(booking1Id, 'UNPAID', 'DEPOSIT_PAID');
+    expect(stale.status).toBe(409);
+    expect(stale.body.error?.code).toBe('BOOKING_PAYMENT_CONFLICT');
+    expect((await reload(booking1Id)).paymentStatus).toBe('PAID');
+
+    const correction = await patchPayment(booking1Id, 'PAID', 'UNPAID');
+    expect(correction.status).toBe(200);
+    expect((await reload(booking1Id)).paymentStatus).toBe('UNPAID');
+
+    const invalid = await patchPayment(booking1Id, 'UNPAID', 'REFUNDED');
+    expect(invalid.status).toBe(400);
+
+    // Booking without a deposit cannot be marked as deposit paid
+    await prisma.booking.update({
+      where: { id: booking2Id },
+      data: { depositAmountVnd: BigInt(0) },
+    });
+    const noDeposit = await patchPayment(booking2Id, 'UNPAID', 'DEPOSIT_PAID');
+    expect(noDeposit.status).toBe(400);
+    expect(noDeposit.body.error?.code).toBe('BOOKING_INVALID_PAYMENT_TRANSITION');
+
+    const audits = await prisma.auditLog.findMany({
+      where: { entityId: booking1Id, action: 'BOOKING_PAYMENT_UPDATED' },
+    });
+    expect(audits).toHaveLength(3);
+    expect(audits.every((entry) => entry.actorId !== null)).toBe(true);
+  });
+
+  it('reschedules a booking while still preventing double-booking', async () => {
+    interface Rescheduled {
+      serviceStartAt: string;
+      blockedStartAt: string;
+      blockedEndAt: string;
+      assignedCrew: { id: string } | null;
+    }
+    const at = (hhmm: string) => `${TEST_DATE}T${hhmm}:00+07:00`;
+    const reschedule = (id: string, start: string, end: string, assignedCrewId?: string) =>
+      apiFetch<Rescheduled>(`/admin/bookings/${id}`, {
+        method: 'PATCH',
+        headers: { authorization: `Bearer ${adminAccessToken}` },
+        body: JSON.stringify({
+          serviceStartAt: at(start),
+          serviceEndAt: at(end),
+          ...(assignedCrewId ? { assignedCrewId } : {}),
+        }),
+      });
+    const booking4Id = createdBookingIds[2]!;
+
+    // Both crews are busy 08:00-11:00 -> booking #4 cannot move there and must keep its old time
+    const full = await reschedule(booking4Id, '09:00', '10:00');
+    expect(full.status).toBe(409);
+    expect(full.body.error?.code).toBe('BOOKING_SLOT_UNAVAILABLE');
+    const unchanged = await apiFetch<Rescheduled>(`/admin/bookings/${booking4Id}`, {
+      headers: { authorization: `Bearer ${adminAccessToken}` },
+    });
+    expect(unchanged.body.data?.serviceStartAt).toBe(new Date(at('12:00')).toISOString());
+
+    // A booking must not conflict with its own old slot, and the ±1h hold moves with it
+    const nudged = await reschedule(booking1Id, '07:30', '09:30');
+    expect(nudged.status).toBe(200);
+    expect(nudged.body.data?.blockedStartAt).toBe(new Date(at('06:30')).toISOString());
+    expect(nudged.body.data?.blockedEndAt).toBe(new Date(at('10:30')).toISOString());
+
+    // Ekip 2 is on booking #2 (held 08:00-12:00)
+    const crewBusy = await reschedule(booking1Id, '07:00', '09:00', crew2Id);
+    expect(crewBusy.status).toBe(409);
+    expect(crewBusy.body.error?.code).toBe('BOOKING_CREW_CONFLICT');
+
+    // Time and crew can change together
+    const moved = await reschedule(booking1Id, '16:00', '18:00', crew2Id);
+    expect(moved.status).toBe(200);
+    expect(moved.body.data?.assignedCrew?.id).toBe(crew2Id);
+
+    const outsideHours = await reschedule(booking1Id, '22:30', '23:30');
+    expect(outsideHours.status).toBe(400);
+    expect(outsideHours.body.error?.code).toBe('BOOKING_OUTSIDE_OPERATING_HOURS');
+
+    // Only one crew is left next to booking #2: two simultaneous moves -> exactly one wins
+    const race = await Promise.all([
+      reschedule(booking1Id, '09:30', '10:30', crew1Id),
+      reschedule(booking4Id, '09:30', '10:30'),
+    ]);
+    expect(race.map((r) => r.status).sort()).toEqual([200, 409]);
+  });
+
+  it('refuses a booking when no single crew is free for the whole window', async () => {
+    const at = (hhmm: string) => new Date(`${TEST_DATE}T${hhmm}:00+07:00`);
+    await prisma.booking.deleteMany({ where: { id: { in: createdBookingIds } } });
+    const admin = await prisma.user.findFirstOrThrow({ where: { deletedAt: null } });
+    const blockIds = [randomUUID(), randomUUID()];
+    const check = (start: string, end: string) =>
+      apiFetch<{ available: boolean; remainingCrews: number }>('/availability/check', {
+        method: 'POST',
+        body: JSON.stringify({
+          serviceId,
+          serviceStartAt: at(start).toISOString(),
+          serviceEndAt: at(end).toISOString(),
+        }),
+      });
+
+    try {
+      await prisma.calendarBlock.createMany({
+        data: [
+          { crewId: crew1Id, startAt: at('08:00'), endAt: at('10:00') },
+          { crewId: crew2Id, startAt: at('12:00'), endAt: at('14:00') },
+        ].map((b, i) => ({ ...b, id: blockIds[i]!, reason: 'itest', createdBy: admin.id })),
+      });
+
+      // Held 09:00-13:00: crew 1 is missing at the start, crew 2 at the end
+      const gap = await check('10:00', '12:00');
+      expect(gap.body.data).toMatchObject({ available: false, remainingCrews: 0 });
+      // Held 10:00-13:00: crew 1 is free throughout
+      const fits = await check('11:00', '12:00');
+      expect(fits.body.data).toMatchObject({ available: true, remainingCrews: 1 });
+    } finally {
+      await prisma.calendarBlock.deleteMany({ where: { id: { in: blockIds } } });
+    }
+  });
+
+  it('creates one booking when the same request is sent several times at once', async () => {
+    await prisma.booking.deleteMany({ where: { id: { in: createdBookingIds } } });
+    const rateKeys = await redis.keys('ratelimit:guest-booking:*');
+    if (rateKeys.length > 0) await redis.del(...rateKeys);
+
+    const payload = {
+      serviceId,
+      eventType: 'WEDDING',
+      serviceStartAt: `${TEST_DATE}T08:00:00+07:00`,
+      serviceEndAt: `${TEST_DATE}T10:00:00+07:00`,
+      contactName: 'Khách Bấm Nhiều Lần',
+      contactPhone: TEST_PHONE_1,
+      eventLocationAddress: 'Số 123 Đường Láng, Đống Đa, Hà Nội',
+      customerNote: 'Quay phim lễ đón dâu, mạng chập chờn nên gửi lại',
+    };
+    const send = (body: object) =>
+      apiFetch<{ id: string }>('/bookings', {
+        method: 'POST',
+        headers: { 'idempotency-key': 'itest-concurrent-key-001' },
+        body: JSON.stringify(body),
+      });
+
+    // A rejected request must not use up its key
+    expect((await send({ ...payload, contactName: '' })).status).toBe(400);
+
+    const results = await Promise.all(Array.from({ length: 4 }, () => send(payload)));
+    expect(results.map((r) => r.status)).toEqual([201, 201, 201, 201]);
+    const ids = new Set(results.map((r) => r.body.data!.id));
+    expect(ids.size).toBe(1);
+    expect(await prisma.booking.count({ where: { contactName: payload.contactName } })).toBe(1);
+    expect((await send({ ...payload, contactName: 'Người khác' })).status).toBe(409);
+    [booking1Id] = [...ids] as [string];
+  });
+
+  it('does not let two staff members overwrite each other', async () => {
+    type View = { status: string; updatedAt: string; adminInternalNote: string | null };
+    const patch = (path: string, body: object) =>
+      apiFetch<View>(`/admin/bookings/${booking1Id}${path}`, {
+        method: 'PATCH',
+        headers: { authorization: `Bearer ${adminAccessToken}` },
+        body: JSON.stringify(body),
+      });
+    const reload = async () =>
+      (
+        await apiFetch<View>(`/admin/bookings/${booking1Id}`, {
+          headers: { authorization: `Bearer ${adminAccessToken}` },
+        })
+      ).body.data!;
+
+    const opened = await reload();
+    const saved = await patch('', {
+      adminInternalNote: 'Ghi chú của A',
+      expectedUpdatedAt: opened.updatedAt,
+    });
+    expect(saved.status).toBe(200);
+
+    // B still has the old screen open
+    for (const [path, body] of [
+      ['', { adminInternalNote: null }],
+      ['/status', { status: 'CONFIRMED', assignedCrewId: null }],
+      ['/payment', { paymentStatus: 'PAID', expectedPaymentStatus: 'UNPAID' }],
+    ] as const) {
+      const stale = await patch(path, { ...body, expectedUpdatedAt: opened.updatedAt });
+      expect(stale.status).toBe(409);
+      expect(stale.body.error?.code).toBe('BOOKING_STALE');
+    }
+    expect(await reload()).toMatchObject({ status: 'PENDING', adminInternalNote: 'Ghi chú của A' });
+
+    // Even without the screen version, opposite decisions at the same moment cannot both succeed
+    const race = await Promise.all([
+      patch('/status', { status: 'CONFIRMED' }),
+      patch('/status', { status: 'REJECTED' }),
+    ]);
+    expect(race.map((r) => r.status).sort()).toEqual([200, 400]);
+    const history = await prisma.bookingStatusHistory.count({ where: { bookingId: booking1Id } });
+    expect(history).toBe(2);
+  });
+
+  it('edits a service and publishes the new price, description and image', async () => {
+    const authHeaders = { authorization: `Bearer ${adminAccessToken}` };
+    const categories = await apiFetch<Array<{ id: string }>>('/admin/service-categories', {
+      headers: authHeaders,
+    });
+    const created = await apiFetch<{ id: string; slug: string }>('/admin/services', {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({
+        categoryId: categories.body.data![0]!.id,
+        name: `Gói kiểm thử ${Date.now()}`,
+        shortDescription: 'Mô tả ngắn ban đầu',
+        description: 'Mô tả chi tiết ban đầu của gói',
+        eventTypes: ['WEDDING', 'FESTIVAL'],
+        basePriceVnd: 1000000,
+        deliverables: ['Video 4K'],
+      }),
+    });
+    expect(created.status).toBe(201);
+    const { id, slug } = created.body.data!;
+
+    try {
+      const updated = await apiFetch(`/admin/services/${id}`, {
+        method: 'PATCH',
+        headers: authHeaders,
+        body: JSON.stringify({
+          basePriceVnd: 1250000,
+          description: 'Mô tả chi tiết đã được sửa',
+          thumbnailUrl: 'https://example.com/anh.jpg',
+        }),
+      });
+      expect(updated.status).toBe(200);
+
+      const published = await apiFetch(`/services/${slug}`);
+      expect(published.body.data).toMatchObject({
+        basePriceVnd: 1250000,
+        description: 'Mô tả chi tiết đã được sửa',
+        thumbnailUrl: 'https://example.com/anh.jpg',
+        shortDescription: 'Mô tả ngắn ban đầu',
+        eventTypes: ['WEDDING', 'FESTIVAL'],
+        deliverables: ['Video 4K'],
+      });
+
+      const badImage = await apiFetch(`/admin/services/${id}`, {
+        method: 'PATCH',
+        headers: authHeaders,
+        body: JSON.stringify({ thumbnailUrl: 'anh.jpg' }),
+      });
+      expect(badImage.status).toBe(400);
+    } finally {
+      await prisma.service.delete({ where: { id } });
+    }
   });
 });

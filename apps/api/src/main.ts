@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
@@ -8,7 +9,7 @@ import { AppModule } from './app.module';
 import { AppConfigService } from './config/config.module';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
   });
 
@@ -19,6 +20,9 @@ async function bootstrap(): Promise<void> {
   const apiPrefix = config.get('API_PREFIX');
   const apiPort = config.get('API_PORT');
   const corsOrigins = config.get('CORS_ORIGINS');
+
+  // Behind a reverse proxy, take req.ip (rate limits, audit log) from X-Forwarded-For
+  app.set('trust proxy', config.get('TRUST_PROXY_HOPS'));
 
   // Security headers & cookie parsing
   app.use(

@@ -16,7 +16,7 @@ Tài liệu chia làm **2 chế độ** phù hợp với lộ trình của bạn
    ```
 2. Truy cập:
    - Trang khách hàng: `http://localhost:3000`
-   - Cổng Quản trị / CSKH: `http://localhost:3000/admin` (`admin@mediabooking.local` / `Admin@123456!`)
+   - Cổng Quản trị / CSKH: `http://localhost:3000/admin` (đăng nhập bằng `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` bạn tự đặt trong `.env`)
    - Hộp thư giả lập Mailpit (xem email xác nhận đặt lịch / quên mật khẩu): `http://localhost:8025`
 
 ### 1.2. Cho đồng nghiệp / bạn bè dùng thử trong cùng mạng Wi-Fi (LAN)
@@ -69,14 +69,21 @@ COOKIE_SAME_SITE=lax
 NEXT_PUBLIC_APP_URL=https://booking.tenstudio.vn
 NEXT_PUBLIC_API_URL=https://booking.tenstudio.vn/api/v1
 ```
-Điền thông tin SMTP thật (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM_ADDRESS`, `CSKH_NOTIFICATION_EMAIL`) và đổi `SEED_ADMIN_PASSWORD`.
+Điền thông tin SMTP thật (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM_ADDRESS`, `CSKH_NOTIFICATION_EMAIL`), hotline (`NEXT_PUBLIC_STUDIO_HOTLINE`), rồi tự đặt tài khoản quản trị đầu tiên:
+- `SEED_ADMIN_EMAIL`: email thật của bạn, dùng để đăng nhập và lấy lại mật khẩu.
+- `SEED_ADMIN_PASSWORD`: ít nhất 12 ký tự, có chữ hoa, chữ thường và chữ số, đặt trong dấu nháy đơn. Không có giá trị mặc định; để trống thì bước tạo dữ liệu ban đầu sẽ dừng.
+
+API sẽ không khởi động ở chế độ production nếu email, `JWT_ACCESS_SECRET` hoặc mật khẩu database vẫn là giá trị mẫu. Sau khi đăng nhập được lần đầu, hãy xóa dòng `SEED_ADMIN_PASSWORD` khỏi `.env`.
 
 ### 2.4. Khởi chạy toàn bộ stack (Caddy tự cấp HTTPS miễn phí)
+Chạy tại thư mục gốc của dự án (nơi có tệp `.env`). Phải giữ `--env-file .env` trong mọi lệnh, nếu thiếu thì Docker không đọc được mật khẩu và địa chỉ trang trong `.env`.
 ```bash
-docker compose -f infra/docker/docker-compose.prod.yml up -d --build
-# Seed dữ liệu ban đầu lần đầu tiên (idempotent)
-docker compose -f infra/docker/docker-compose.prod.yml exec api pnpm db:seed
+docker compose --env-file .env -f infra/docker/docker-compose.prod.yml up -d --build
+# Lần đầu tiên: tạo tài khoản quản trị, ekip, giờ làm việc và dịch vụ ban đầu (chạy lại không tạo trùng)
+docker compose --env-file .env -f infra/docker/docker-compose.prod.yml exec api npx tsx prisma/seed.ts
 ```
+Lệnh khởi tạo thành công khi dòng cuối là `[seed] Database seed completed successfully.`
+
 Kiểm tra hệ thống sẵn sàng:
 ```bash
 curl -s https://booking.tenstudio.vn/api/v1/health/ready
@@ -85,5 +92,5 @@ curl -s https://booking.tenstudio.vn/api/v1/health/ready
 ### 2.5. Sao lưu PostgreSQL tự động hằng đêm (Cronjob)
 Thêm dòng sau vào `crontab -e` trên VPS (chạy lúc 02:00 sáng mỗi ngày, giữ lại 14 ngày gần nhất):
 ```cron
-0 2 * * * docker compose -f /opt/media-booking/infra/docker/docker-compose.prod.yml exec -T postgres pg_dump -U mediabooking mediabooking_db | gzip > /opt/backups/mediabooking_$(date +\%F).sql.gz && find /opt/backups -name "mediabooking_*.sql.gz" -mtime +14 -delete
+0 2 * * * docker compose --env-file /opt/media-booking/.env -f /opt/media-booking/infra/docker/docker-compose.prod.yml exec -T postgres pg_dump -U mediabooking mediabooking_db | gzip > /opt/backups/mediabooking_$(date +\%F).sql.gz && find /opt/backups -name "mediabooking_*.sql.gz" -mtime +14 -delete
 ```

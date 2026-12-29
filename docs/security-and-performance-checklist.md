@@ -17,7 +17,7 @@
 - [x] **Cấu hình Fail-Fast:** Biến môi trường được validate ngay khi khởi động (`env.schema.ts`); không hardcode secrets.
 
 ### Cần thực hiện trước khi mở Public Production (Go-Live)
-- [ ] Đổi mật khẩu tài khoản Admin mặc định (`SEED_ADMIN_PASSWORD`) ngay sau lần seed đầu tiên.
+- [ ] Tự đặt `SEED_ADMIN_EMAIL` và `SEED_ADMIN_PASSWORD` trước lần seed đầu tiên, rồi xóa `SEED_ADMIN_PASSWORD` khỏi `.env` sau khi đăng nhập được. Nếu database đã được tạo từ bản cũ, đổi mật khẩu quản trị tại trang Hồ sơ.
 - [ ] Tạo `JWT_ACCESS_SECRET` ngẫu nhiên ≥ 64 ký tự và mật khẩu PostgreSQL mạnh.
 - [ ] Bật `COOKIE_SECURE=true`, `NODE_ENV=production`, `SWAGGER_ENABLED=false`.
 - [ ] Đặt Web & API sau reverse proxy chung domain (Caddy/Nginx) với HTTPS.

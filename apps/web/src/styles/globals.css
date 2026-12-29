@@ -4,45 +4,53 @@
 
 @layer base {
   :root {
-    /* Crimson & Architectural Graphite Studio Palette */
-    --background: 220 14% 96%;
-    --foreground: 240 10% 9%;
+    --zinc-50: 248 249 250;
+    --zinc-100: 239 242 244;
+    --zinc-200: 223 229 233;
+    --zinc-300: 198 207 214;
+    --zinc-400: 150 163 173;
+    --zinc-500: 94 107 118;
+    --zinc-600: 72 85 96;
+    --zinc-700: 51 68 80;
+    --zinc-800: 39 65 79;
+    --zinc-900: 29 54 68;
+    --zinc-950: 22 45 58;
+    --red-50: 253 243 242;
+    --red-100: 251 227 225;
+    --red-200: 245 198 195;
+    --red-300: 235 154 150;
+    --red-400: 221 100 95;
+    --red-500: 207 52 50;
+    --red-600: 197 22 29;
+    --red-700: 161 15 22;
+    --red-800: 133 15 21;
+    --red-900: 109 16 20;
+    --red-950: 62 5 8;
+    --hero: 220 231 236;
+    --hero-foreground: 22 45 58;
+    --hero-muted: 61 83 97;
+    --hero-chip: 244 248 250;
+    --hero-chip-hover: 255 255 255;
+    --hero-selected: 22 45 58;
+    --hero-selected-foreground: 255 255 255;
+    /* Slate-blue ink on pale blue with one calendar red, see design-system/hong-an-media/MASTER.md */
+    --background: 210 17% 98%;
+    --foreground: 202 45% 16%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 9%;
-    --primary: 356 78% 45%;
+    --card-foreground: 202 45% 16%;
+    --primary: 358 80% 43%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 6% 90%;
-    --secondary-foreground: 240 10% 12%;
-    --muted: 220 13% 92%;
-    --muted-foreground: 220 9% 42%;
-    --accent: 356 75% 96%;
-    --accent-foreground: 356 78% 36%;
-    --destructive: 0 78% 44%;
+    --secondary: 204 19% 89%;
+    --secondary-foreground: 202 40% 19%;
+    --muted: 204 19% 95%;
+    --muted-foreground: 208 14% 33%;
+    --accent: 5 73% 97%;
+    --accent-foreground: 357 83% 35%;
+    --destructive: 357 83% 35%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 86%;
-    --input: 220 13% 82%;
-    --ring: 356 78% 45%;
-    --radius: 0.75rem;
-  }
-
-  .dark {
-    --background: 240 10% 6%;
-    --foreground: 0 0% 98%;
-    --card: 240 8% 10%;
-    --card-foreground: 0 0% 98%;
-    --primary: 356 82% 52%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 6% 18%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 6% 16%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 356 50% 18%;
-    --accent-foreground: 356 90% 85%;
-    --destructive: 0 72% 48%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 20%;
-    --input: 240 6% 22%;
-    --ring: 356 82% 52%;
+    --border: 204 19% 89%;
+    --input: 206 16% 81%;
+    --ring: 358 80% 43%;
   }
 
   html {
@@ -55,30 +63,60 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-primary;
+    @apply bg-background text-foreground antialiased selection:bg-primary selection:text-white;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  h1,
+  h2 {
+    @apply font-display;
+    font-stretch: 106%;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2;
   }
 }
 
 @layer components {
-  .studio-hero-bg {
-    background-color: #111216;
-    background-image:
-      radial-gradient(ellipse 70% 65% at 85% 15%, rgba(204, 25, 38, 0.28), transparent 65%),
-      radial-gradient(ellipse 55% 55% at 10% 90%, rgba(161, 161, 170, 0.12), transparent 60%),
-      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  /* Tear-off calendar numerals: heavy and narrow, like a printed wall calendar */
+  .leaf-numeral {
+    @apply font-display;
+    font-stretch: 78%;
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    font-variant-numeric: lining-nums;
   }
 
-  .studio-banner-bg {
-    background-color: #14151a;
-    background-image:
-      radial-gradient(ellipse 60% 90% at 92% 0%, rgba(204, 25, 38, 0.24), transparent 70%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
+  .leaf-turn {
+    animation: leaf-turn 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transform-origin: top center;
   }
 
-  .studio-card-hover {
-    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-zinc-950/10;
+  /* Crew travel time around an event */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      theme('colors.zinc.300') 0 2px,
+      transparent 2px 7px
+    );
+  }
+}
+
+@keyframes leaf-turn {
+  from {
+    opacity: 0.2;
+    transform: perspective(900px) rotateX(-22deg);
   }
 }
 

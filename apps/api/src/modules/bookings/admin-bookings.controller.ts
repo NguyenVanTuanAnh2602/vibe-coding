@@ -2,11 +2,13 @@ import { Body, Controller, Get, Param, Patch, Query, Req } from '@nestjs/common'
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   adminListBookingsQuerySchema,
+  adminUpdateBookingPaymentSchema,
   adminUpdateBookingSchema,
   adminUpdateBookingStatusSchema,
   uuidSchema,
   type AdminListBookingsQuery,
   type AdminUpdateBookingInput,
+  type AdminUpdateBookingPaymentInput,
   type AdminUpdateBookingStatusInput,
 } from '@media-booking/shared';
 import { CurrentUser, type AuthenticatedUser } from '../../common/decorators/current-user.decorator';
@@ -46,6 +48,21 @@ export class AdminBookingsController {
     @Req() req: RequestWithId,
   ) {
     return this.bookingsService.updateBookingStatus(id, body, actor, {
+      ipAddress: req.ip,
+      requestId: req.requestId,
+    });
+  }
+
+  @Patch(':id/payment')
+  @ApiOperation({ summary: 'Nhân viên ghi nhận khách đã cọc / đã trả đủ, hoặc sửa lại khi ghi nhầm' })
+  updatePayment(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Param('id', new ZodValidationPipe(uuidSchema)) id: string,
+    @Body(new ZodValidationPipe(adminUpdateBookingPaymentSchema))
+    body: AdminUpdateBookingPaymentInput,
+    @Req() req: RequestWithId,
+  ) {
+    return this.bookingsService.updateBookingPayment(id, body, actor, {
       ipAddress: req.ip,
       requestId: req.requestId,
     });

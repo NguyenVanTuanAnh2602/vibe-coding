@@ -61,6 +61,14 @@ export function formatVnDateTime(input: string | Date): string {
   return `${formatVnTime(input)} • ${formatVnDate(input)}`;
 }
 
+/** "08:00 – 10:00, 30/12/2026", or both dates when the range crosses midnight. */
+export function formatVnDateTimeRange(start: string | Date, end: string | Date): string {
+  if (formatVnDate(start) === formatVnDate(end)) {
+    return `${formatVnTime(start)} – ${formatVnTime(end)}, ${formatVnDate(start)}`;
+  }
+  return `${formatVnDateTime(start)} → ${formatVnDateTime(end)}`;
+}
+
 const WEEKDAY_KEYS: readonly MessageKey[] = [
   'calendar.weekdaysFull.0',
   'calendar.weekdaysFull.1',

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PageIntro } from '@/components/layout/page-intro';
 import { ServicesCatalogClient } from '@/features/services/components/services-catalog-client';
 import { getServerI18n } from '@/i18n/server';
 
@@ -19,19 +20,11 @@ export default async function ServicesPage({
 
   return (
     <div>
-      <section className="studio-banner-bg border-b border-zinc-800 pb-14 pt-10 text-white">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <span className="inline-block h-1 w-10 rounded-full bg-primary" aria-hidden="true" />
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl">
-            {t('services.pageTitle')}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm text-zinc-300 sm:text-base">
-            {t('services.pageSubtitle')}
-          </p>
-        </div>
-      </section>
+      <PageIntro title={t('services.pageTitle')}>
+        <p>{t('services.pageSubtitle')}</p>
+      </PageIntro>
 
-      <div className="mx-auto -mt-7 max-w-6xl px-4 pb-10 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
         <ServicesCatalogClient initialEventType={sp.eventType ?? ''} />
       </div>
     </div>

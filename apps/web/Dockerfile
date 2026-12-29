@@ -26,7 +26,8 @@ COPY --from=deps /app/packages/shared/node_modules ./packages/shared/node_module
 COPY --from=deps /app/apps/web/node_modules ./apps/web/node_modules
 COPY packages ./packages
 COPY apps/web ./apps/web
-COPY package.json pnpm-workspace.yaml turbo.json ./
+# Next.js uses pnpm-lock.yaml to find the monorepo root; without it server.js lands in the wrong folder
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 RUN pnpm --filter @media-booking/shared build && pnpm --filter @media-booking/web build
 
 FROM node:22-alpine AS runner

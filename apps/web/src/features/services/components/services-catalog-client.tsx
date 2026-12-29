@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { Search } from 'lucide-react';
-import { EVENT_TYPES } from '@media-booking/shared';
+import { EVENT_TYPES, type EventType } from '@media-booking/shared';
 import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/feedback/states';
 import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/form-controls';
 import { useI18n } from '@/i18n';
+import { cn } from '@/lib/format';
 import { useServiceCategories, useServicesList } from '../api';
 import { ServiceCard } from './service-card';
 
@@ -34,56 +35,72 @@ export function ServicesCatalogClient({ initialEventType = '' }: { initialEventT
   };
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-md shadow-zinc-950/5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="relative sm:col-span-2 lg:col-span-2">
-          <Search
-            className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-400"
-            aria-hidden="true"
-          />
-          <Input
-            value={search}
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <div className="grid gap-3 sm:grid-cols-[1fr_260px]">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder={t('services.searchPlaceholder')}
+              className="pl-10"
+              aria-label={t('services.searchAria')}
+            />
+          </div>
+
+          <Select
+            value={categorySlug}
             onChange={(e) => {
-              setSearch(e.target.value);
+              setCategorySlug(e.target.value);
               setPage(1);
             }}
-            placeholder={t('services.searchPlaceholder')}
-            className="pl-10"
-            aria-label={t('services.searchAria')}
-          />
+            aria-label={t('services.categoryAria')}
+          >
+            <option value="">{t('services.allCategories')}</option>
+            {(categoriesQuery.data ?? []).map((cat) => (
+              <option key={cat.id} value={cat.slug}>
+                {cat.name}
+              </option>
+            ))}
+          </Select>
         </div>
 
-        <Select
-          value={categorySlug}
-          onChange={(e) => {
-            setCategorySlug(e.target.value);
-            setPage(1);
-          }}
-          aria-label={t('services.categoryAria')}
-        >
-          <option value="">{t('services.allCategories')}</option>
-          {(categoriesQuery.data ?? []).map((cat) => (
-            <option key={cat.id} value={cat.slug}>
-              {cat.name}
-            </option>
-          ))}
-        </Select>
-
-        <Select
-          value={eventType}
-          onChange={(e) => {
-            setEventType(e.target.value);
-            setPage(1);
-          }}
+        <div
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
+          role="group"
           aria-label={t('services.eventTypeAria')}
         >
-          <option value="">{t('services.allEventTypes')}</option>
-          {EVENT_TYPES.map((et) => (
-            <option key={et} value={et}>
-              {t(`eventTypes.${et}`)}
-            </option>
-          ))}
-        </Select>
+          {['', ...EVENT_TYPES].map((et) => {
+            const active = eventType === et;
+            return (
+              <button
+                key={et || 'all'}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  setEventType(et);
+                  setPage(1);
+                }}
+                className={cn(
+                  'h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium transition-colors',
+                  active
+                    ? 'border-zinc-900 bg-zinc-900 text-white'
+                    : 'border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-950',
+                )}
+              >
+                {et ? t(`eventTypes.${et as EventType}`) : t('services.allEventTypes')}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {servicesQuery.isLoading ? (

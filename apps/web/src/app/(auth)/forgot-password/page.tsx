@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { forgotPasswordSchema, type ForgotPasswordInput } from '@media-booking/shared';
 import { LanguageSwitcher } from '@/components/layout/language-switcher';
-import { Button } from '@/components/ui/button';
+import { Button, buttonClasses } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input, Label } from '@/components/ui/form-controls';
 import { translateValidationMessage, useI18n } from '@/i18n';
@@ -40,17 +40,14 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="studio-hero-bg flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <main className="bg-hero flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <div className="mb-4 flex w-full max-w-md justify-end">
-        <LanguageSwitcher tone="dark" />
+        <LanguageSwitcher />
       </div>
 
-      <Card className="w-full max-w-md overflow-hidden border-zinc-800 shadow-2xl shadow-black/40">
-        <div className="h-1.5 w-full bg-primary" aria-hidden="true" />
+      <Card className="w-full max-w-md border-0">
         <CardHeader>
-          <h1 className="text-xl font-extrabold tracking-tight text-zinc-950">
-            {t('auth.forgot.title')}
-          </h1>
+          <h1 className="text-2xl font-bold tracking-tight">{t('auth.forgot.title')}</h1>
           <p className="mt-1 text-sm text-zinc-600">{t('auth.forgot.subtitle')}</p>
         </CardHeader>
         <CardContent>
@@ -58,10 +55,7 @@ export default function ForgotPasswordPage() {
             <div className="space-y-4 text-center">
               <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
               <p className="text-sm text-zinc-800">{submittedMsg}</p>
-              <Link
-                href="/login"
-                className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary text-sm font-semibold text-white transition-colors hover:bg-red-700"
-              >
+              <Link href="/login" className={buttonClasses({ className: 'w-full' })}>
                 {t('auth.forgot.backToLogin')}
               </Link>
             </div>
@@ -78,17 +72,14 @@ export default function ForgotPasswordPage() {
                   {...register('email')}
                 />
                 {errors.email ? (
-                  <p className="mt-1 text-xs text-destructive">
+                  <p className="mt-1.5 text-[13px] text-destructive">
                     {translateValidationMessage(t, errors.email.message)}
                   </p>
                 ) : null}
               </div>
 
               {errorMsg ? (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700"
-                >
+                <div role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-800">
                   {errorMsg}
                 </div>
               ) : null}
@@ -101,7 +92,7 @@ export default function ForgotPasswordPage() {
               <div className="pt-2 text-center">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 transition-colors hover:text-primary"
+                  className="inline-flex items-center gap-1.5 min-h-9 text-sm font-medium text-zinc-600 hover:text-zinc-950"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   {t('auth.forgot.backToLogin')}
