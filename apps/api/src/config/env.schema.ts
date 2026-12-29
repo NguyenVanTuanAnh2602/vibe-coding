@@ -22,6 +22,8 @@ const baseEnvSchema = z.object({
         .map((origin) => origin.trim())
         .filter(Boolean),
     ),
+  // Reverse proxies in front of the API. 0 = clients connect directly, X-Forwarded-For is ignored
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   SWAGGER_ENABLED: booleanFromEnv.default(true),
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
 
