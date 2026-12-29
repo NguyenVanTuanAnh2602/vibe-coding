@@ -12,36 +12,32 @@ import { FieldError, Input, Label } from '@/components/ui/form-controls';
 import { translateValidationMessage, useI18n } from '@/i18n';
 import { formatVnDateTime, formatVnd, formatVnDateTimeRange } from '@/lib/format';
 import { useLookupGuestBooking } from '../api';
+import { recallLookupPhone } from '../utils/lookup-handoff';
 import { BookingStatusBadge } from './booking-status-badge';
 
-export function BookingLookupClient({
-  initialCode = '',
-  initialPhone = '',
-}: {
-  initialCode?: string;
-  initialPhone?: string;
-}) {
+export function BookingLookupClient({ initialCode = '' }: { initialCode?: string }) {
   const { locale, t } = useI18n();
   const lookupMutation = useLookupGuestBooking();
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<LookupBookingInput>({
     resolver: zodResolver(lookupBookingSchema),
     defaultValues: {
       bookingCode: initialCode,
-      contactPhone: initialPhone,
+      contactPhone: '',
     },
   });
 
   useEffect(() => {
-    if (initialCode && initialPhone) {
-      lookupMutation.mutate({
-        bookingCode: initialCode.toUpperCase(),
-        contactPhone: initialPhone,
-      });
+    const bookingCode = initialCode.toUpperCase();
+    const contactPhone = recallLookupPhone(bookingCode);
+    if (contactPhone) {
+      setValue('contactPhone', contactPhone);
+      lookupMutation.mutate({ bookingCode, contactPhone });
     }
   }, []);
 

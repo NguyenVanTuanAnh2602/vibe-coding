@@ -40,6 +40,7 @@ import {
 } from '@/lib/format';
 import { useCreateGuestBooking } from '../api';
 import type { PublicBookingDto } from '../types';
+import { rememberLookupPhone } from '../utils/lookup-handoff';
 import { BookingStatusBadge } from './booking-status-badge';
 
 function getTomorrowVnDateString(): string {
@@ -270,7 +271,10 @@ export function GuestBookingFlow({
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
-              href={`/booking/lookup?code=${encodeURIComponent(createdBooking.bookingCode)}&phone=${encodeURIComponent(createdBooking.contactPhone)}`}
+              href={`/booking/lookup?code=${encodeURIComponent(createdBooking.bookingCode)}`}
+              onClick={() =>
+                rememberLookupPhone(createdBooking.bookingCode, createdBooking.contactPhone)
+              }
               className={buttonClasses({ className: 'flex-1' })}
             >
               <Search className="h-4 w-4" />

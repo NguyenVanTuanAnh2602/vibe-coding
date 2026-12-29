@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BookingLookupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string; phone?: string }>;
+  searchParams: Promise<{ code?: string }>;
 }) {
   const [{ t }, sp] = await Promise.all([getServerI18n(), searchParams]);
 
@@ -31,7 +31,7 @@ export default async function BookingLookupPage({
       </PageIntro>
 
       <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
-        <BookingLookupClient initialCode={sp.code ?? ''} initialPhone={sp.phone ?? ''} />
+        <BookingLookupClient initialCode={sp.code ?? ''} />
       </div>
     </div>
   );
