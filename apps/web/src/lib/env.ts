@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 const clientEnvSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().url().default('http://localhost:3000'),
-  NEXT_PUBLIC_API_URL: z.string().url().default('http://localhost:4000/api/v1'),
+  // A path such as /api/v1 means the API is served from the same address as the web app
+  NEXT_PUBLIC_API_URL: z
+    .union([z.string().url(), z.string().regex(/^\/[^/]/)])
+    .default('http://localhost:4000/api/v1'),
   NEXT_PUBLIC_STUDIO_NAME: z.string().min(1).default('Hồng Ân Media'),
   NEXT_PUBLIC_STUDIO_HOTLINE: z.string().min(1).default('0901 234 567'),
   NEXT_PUBLIC_YOUTUBE_CHANNEL_URL: z

@@ -1,0 +1,103 @@
+# Bản dùng thử cho bạn bè, tách hẳn khỏi database dev. Chạy bằng: pnpm demo:up / demo:link / demo:down
+name: mediabooking-demo
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: demo
+    volumes:
+      - postgres_demo_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d demo"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  # Giữ lại mọi email, không gửi ra ngoài
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:8026:8025"
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DATABASE_URL: postgresql://demo:${POSTGRES_PASSWORD}@postgres:5432/demo?schema=public
+      REDIS_URL: redis://redis:6379/0
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET}
+      TRUST_PROXY_HOPS: 1
+      COOKIE_SECURE: "true"
+      SWAGGER_ENABLED: "false"
+      CORS_ORIGINS: http://localhost:8080
+      NEXT_PUBLIC_APP_URL: http://localhost:8080
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_FROM_ADDRESS: no-reply@example.com
+      CSKH_NOTIFICATION_EMAIL: cskh@example.com
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:4000/api/v1/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_APP_URL: http://localhost:8080
+        # Đường dẫn tương đối: link tunnel đổi cũng không phải build lại
+        NEXT_PUBLIC_API_URL: /api/v1
+    environment:
+      INTERNAL_API_URL: http://api:4000/api/v1
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/login"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  caddy:
+    image: caddy:2-alpine
+    # Chỉ máy này mở được trực tiếp; người khác phải đi qua link tunnel
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ../caddy/Caddyfile.demo:/etc/caddy/Caddyfile:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["link"]
+    command: ["tunnel", "--no-autoupdate", "--url", "http://caddy:8080"]
+    depends_on:
+      - caddy
+
+volumes:
+  postgres_demo_data:

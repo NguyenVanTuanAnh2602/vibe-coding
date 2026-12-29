@@ -29,14 +29,27 @@ Tài liệu chia làm **2 chế độ** phù hợp với lộ trình của bạn
    ```
 3. Khởi động lại `pnpm dev` và cho người dùng thử truy cập `http://192.168.1.15:3000` trên điện thoại hoặc laptop cùng Wi-Fi.
 
-### 1.3. Cho vài người dùng thử từ xa qua Internet (không cần VPS/Domain — dùng Cloudflare Quick Tunnel miễn phí)
-Nếu bạn muốn gửi 1 đường link HTTPS tạm thời cho vài người ở xa test trên điện thoại 4G:
-1. Cài `cloudflared` (miễn phí từ Cloudflare).
-2. Chạy ứng dụng qua Caddy local (1 cổng duy nhất `http://localhost:80` định tuyến cả `/` và `/api/*`) hoặc dùng `infra/docker/docker-compose.prod.yml` với `APP_DOMAIN=:8080`, rồi mở tunnel:
+### 1.3. Cho vài người bạn dùng thử từ xa qua Internet (Cloudflare Quick Tunnel, miễn phí)
+Bản dùng thử chạy hoàn toàn trong Docker, có database riêng nên đơn thử không lẫn với dữ liệu dev. Chỉ cần Docker Desktop, không phải cài `cloudflared`.
+
+1. Dựng bản dùng thử (lần đầu mất vài phút), rồi tự mở `http://localhost:8080` để kiểm tra:
    ```powershell
-   cloudflared tunnel --url http://localhost:8080
+   pnpm demo:up
    ```
-3. Cloudflare sẽ cấp ngay 1 link dạng `https://xxx-yyy.trycloudflare.com`. Tắt cửa sổ terminal là đóng link ngay lập tức, an toàn và miễn phí 100%.
+2. Lấy link HTTPS dạng `https://xxx-yyy.trycloudflare.com` để gửi cho bạn bè:
+   ```powershell
+   pnpm demo:link
+   ```
+3. Xong thì đóng link và tắt bản dùng thử (dữ liệu thử được giữ lại):
+   ```powershell
+   pnpm demo:down
+   ```
+
+- Tài khoản quản trị nằm trong `.env.demo`, được tạo ngẫu nhiên ở lần chạy đầu. Ai có link cũng mở được trang đăng nhập, nên đừng đổi sang mật khẩu dễ đoán.
+- Link chỉ hoạt động khi máy bạn đang bật và có mạng. Mỗi lần chạy `pnpm demo:link` sẽ có link mới, link cũ ngừng hoạt động.
+- Email không gửi ra ngoài; xem tại `http://localhost:8026`.
+- Sửa mã xong, chạy lại `pnpm demo:up` để cập nhật bản dùng thử.
+- Xóa toàn bộ dữ liệu thử: `docker volume rm mediabooking-demo_postgres_demo_data` sau khi đã `pnpm demo:down`.
 
 ---
 

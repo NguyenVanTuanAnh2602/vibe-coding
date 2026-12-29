@@ -26,6 +26,9 @@
     "infra:up": "docker compose -f infra/docker/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker/docker-compose.yml down",
     "infra:logs": "docker compose -f infra/docker/docker-compose.yml logs -f",
+    "demo:up": "node infra/scripts/demo.mjs up",
+    "demo:link": "node infra/scripts/demo.mjs link",
+    "demo:down": "node infra/scripts/demo.mjs down",
     "clean": "turbo run clean"
   },
   "devDependencies": {
